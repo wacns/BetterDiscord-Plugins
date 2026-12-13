@@ -1,7 +1,7 @@
 /**
  * @name BulkVoiceManager
  * @description Select several people in a voice channel and move, mute, deafen or disconnect them all at once. Ctrl/Shift + click to select, then drag one of them to another channel or use the right-click menu.
- * @version 1.1.0
+ * @version 1.1.1
  * @author wacns
  * @authorId 734136730357071894
  * @website https://github.com/wacns/BulkVoiceManager
@@ -19,7 +19,24 @@ const ACTIONS = {
     deafen: { perm: DEAFEN_MEMBERS, field: "deaf", on: ["Deafen", "Deafening", "Deafened"], off: ["Undeafen", "Undeafening", "Undeafened"] },
     disconnect: { perm: MOVE_MEMBERS, field: null, on: ["Disconnect", "Disconnecting", "Disconnected"], off: null }
 };
+// Newest first. Each version lists what changed in it.
 const CHANGELOG = {
+    "1.1.1": [
+        {
+            title: "Added",
+            type: "added",
+            items: [
+                "\"What's new\" button in the plugin settings to open this changelog at any time."
+            ]
+        },
+        {
+            title: "Fixed",
+            type: "fixed",
+            items: [
+                "The changelog now appears after updating, including everything since the version you had."
+            ]
+        }
+    ],
     "1.1.0": [
         {
             title: "Changes",
@@ -324,13 +341,37 @@ module.exports = class BulkVoiceManager {
         }
     }
 
+    static compareVersions(a, b) {
+        const pa = String(a).split(".").map(Number), pb = String(b).split(".").map(Number);
+        for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+            const d = (pa[i] || 0) - (pb[i] || 0);
+            if (d) return d;
+        }
+        return 0;
+    }
+
+    /** Shows what changed since `sinceVersion` (exclusive); without it, just the current version. */
+    showChangelog(sinceVersion = null) {
+        const versions = Object.keys(CHANGELOG)
+            .filter(v => BulkVoiceManager.compareVersions(v, this.meta.version) <= 0)
+            .filter(v => sinceVersion ? BulkVoiceManager.compareVersions(v, sinceVersion) > 0 : v === this.meta.version)
+            .sort((a, b) => BulkVoiceManager.compareVersions(b, a));
+        if (versions.length === 0) return false;
+
+        // Prefix section titles with the version when several releases are shown together.
+        const changes = versions.flatMap(v => CHANGELOG[v].map(section => ({
+            ...section,
+            title: versions.length > 1 ? `${section.title} (v${v})` : section.title
+        })));
+        BdApi.UI.showChangelogModal({ title: this.meta.name, subtitle: `Version ${this.meta.version}`, changes });
+        return true;
+    }
+
     showChangelogIfUpdated() {
         const lastVersion = BdApi.Data.load(this.meta.name, "version");
         BdApi.Data.save(this.meta.name, "version", this.meta.version);
-        if (!lastVersion || lastVersion === this.meta.version) return; // first install or no change
-        const changes = CHANGELOG[this.meta.version];
-        if (!changes) return;
-        BdApi.UI.showChangelogModal({ title: this.meta.name, subtitle: `Version ${this.meta.version}`, changes });
+        if (!lastVersion || BulkVoiceManager.compareVersions(lastVersion, this.meta.version) >= 0) return; // first install or no update
+        this.showChangelog(lastVersion);
     }
 
     saveSettings() {
@@ -466,6 +507,14 @@ module.exports = class BulkVoiceManager {
                             value: s.showToasts
                         }
                     ]
+                },
+                {
+                    type: "button",
+                    id: "whatsNew",
+                    name: "What's new",
+                    note: `See what changed in version ${this.meta.version}.`,
+                    children: "Show changelog",
+                    onClick: () => this.showChangelog()
                 }
             ],
             onChange: (category, id, value) => {
