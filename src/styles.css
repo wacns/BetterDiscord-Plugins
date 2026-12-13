@@ -1,0 +1,170 @@
+/* ---------- people in the voice list ---------- */
+
+.bvm-selected > div {
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--bvm-accent) 18%, transparent) !important;
+    box-shadow: inset 3px 0 0 var(--bvm-accent);
+    transition: background-color .12s ease;
+}
+.bvm-selected > div:hover {
+    background: color-mix(in srgb, var(--bvm-accent) 26%, transparent) !important;
+}
+.bvm-candidate > div {
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--bvm-accent) 12%, transparent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bvm-accent) 70%, transparent);
+}
+.bvm-candidate.bvm-removing > div {
+    background: color-mix(in srgb, var(--status-danger, #f23f43) 12%, transparent) !important;
+    box-shadow: inset 0 0 0 1px var(--status-danger, #f23f43);
+}
+.bvm-moving > div {
+    animation: bvm-pulse .9s ease-in-out infinite;
+}
+@keyframes bvm-pulse { 50% { opacity: .4; } }
+
+/* ---------- drag-to-select box ---------- */
+
+.bvm-box {
+    position: fixed;
+    z-index: 10000;
+    pointer-events: none;
+    border: 1px solid var(--bvm-accent);
+    background: color-mix(in srgb, var(--bvm-accent) 12%, transparent);
+    border-radius: 4px;
+}
+.bvm-box.bvm-removing {
+    border-color: var(--status-danger, #f23f43);
+    background: color-mix(in srgb, var(--status-danger, #f23f43) 10%, transparent);
+}
+
+/* ---------- selection bar ---------- */
+
+.bvm-bar {
+    position: fixed;
+    z-index: 10000;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--background-floating, #111214);
+    border: 1px solid var(--border-subtle, #ffffff14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    color: var(--text-normal, #dbdee1);
+    font-family: var(--font-primary, inherit);
+    user-select: none;
+    transition: opacity .15s ease, transform .15s ease;
+}
+.bvm-bar.bvm-hidden {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+}
+.bvm-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.bvm-avatars {
+    display: flex;
+    flex: none;
+}
+.bvm-avatars img, .bvm-avatars span {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--background-floating, #111214);
+    margin-left: -8px;
+    object-fit: cover;
+    background: var(--background-modifier-accent, #4e5058);
+}
+.bvm-avatars > :first-child { margin-left: 0; }
+.bvm-avatars span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-normal, #dbdee1);
+}
+.bvm-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.bvm-hint {
+    margin-top: -4px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-muted, #949ba4);
+}
+.bvm-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--background-modifier-accent, #4e505899);
+    overflow: hidden;
+}
+.bvm-progress > div {
+    height: 100%;
+    width: 0;
+    border-radius: 2px;
+    background: var(--bvm-accent);
+    transition: width .2s ease;
+}
+.bvm-close {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--interactive-normal, #b5bac1);
+    cursor: pointer;
+}
+.bvm-close:hover {
+    background: var(--background-modifier-hover, #4e50583d);
+    color: var(--interactive-hover, #dbdee1);
+}
+.bvm-actions {
+    display: flex;
+    gap: 6px;
+}
+.bvm-action {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--background-modifier-hover, #4e50583d);
+    color: var(--interactive-normal, #b5bac1);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.bvm-action:hover {
+    background: var(--background-modifier-active, #4e505866);
+    color: var(--interactive-hover, #dbdee1);
+}
+.bvm-action.bvm-danger {
+    color: var(--status-danger, #f23f43);
+}
+.bvm-action.bvm-danger:hover {
+    background: color-mix(in srgb, var(--status-danger, #f23f43) 20%, transparent);
+}
