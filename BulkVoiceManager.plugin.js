@@ -1,7 +1,7 @@
 /**
  * @name BulkVoiceManager
  * @description Select several people in a voice channel and move, mute, deafen or disconnect them all at once. Ctrl/Shift + click to select, then drag one of them to another channel or use the right-click menu.
- * @version 1.0.0
+ * @version 1.1.0
  * @author wacns
  * @authorId 734136730357071894
  * @website https://github.com/wacns/BulkVoiceManager
@@ -19,6 +19,20 @@ const ACTIONS = {
     deafen: { perm: DEAFEN_MEMBERS, field: "deaf", on: ["Deafen", "Deafening", "Deafened"], off: ["Undeafen", "Undeafening", "Undeafened"] },
     disconnect: { perm: MOVE_MEMBERS, field: null, on: ["Disconnect", "Disconnecting", "Disconnected"], off: null }
 };
+const CHANGELOG = {
+    "1.1.0": [
+        {
+            title: "Changes",
+            type: "improved",
+            items: [
+                "Actions now run one person at a time with a short gap, to stay well within Discord's limits.",
+                "New \"Delay between people\" setting replaces \"Move speed\".",
+                "Lighter on resources: only the channel list is watched for changes."
+            ]
+        }
+    ]
+};
+
 const DRAG_THRESHOLD = 4;
 const MAX_RETRIES = 4;
 const PILL_AVATARS = 5;
@@ -31,7 +45,7 @@ const DEFAULT_SETTINGS = {
     keepSelection: true,
     confirmAbove: 0,
     confirmDisconnect: true,
-    concurrency: 3,
+    actionDelay: 250,
     accentColor: "#5865f2",
     showBar: true,
     showToasts: true
@@ -49,6 +63,7 @@ const CHANNEL_ROW_SELECTOR = '[data-list-item-id^="channels___"]';
 const CHANNEL_LIST_SELECTOR = '#channels, [data-list-id="channels"]';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const userIdCache = new WeakMap();
 
 const CSS = `
 .bvm-selected > div {
@@ -223,6 +238,7 @@ module.exports = class BulkVoiceManager {
         this.HTTP = Webpack.getModule(m => ["get", "post", "put", "patch", "del"].every(k => typeof m?.[k] === "function"), { searchExports: true });
 
         this.loadSettings();
+        this.showChangelogIfUpdated();
 
         BdApi.DOM.addStyle(this.meta.name, CSS);
         this.applyAccent();
@@ -243,13 +259,14 @@ module.exports = class BulkVoiceManager {
         this.cleanups.push(BdApi.ContextMenu.patch("channel-context", this.channelMenuPatch.bind(this)));
 
         // Re-apply highlight classes after React re-renders the channel list.
+        // Only the channel list is watched, and only while someone is selected.
         let pending = false;
         this.observer = new MutationObserver(() => {
-            if (pending || (this.selectedUsers.size === 0 && this.movingUsers.size === 0)) return;
+            if (pending) return;
             pending = true;
             requestAnimationFrame(() => { pending = false; this.refreshHighlights(); });
         });
-        this.observer.observe(document.body, { childList: true, subtree: true });
+        this.updateObserver();
 
         const onResize = () => this.positionBar();
         window.addEventListener("resize", onResize);
@@ -266,6 +283,7 @@ module.exports = class BulkVoiceManager {
             try { fn(); } catch (e) { /* ignore */ }
         }
         this.observer?.disconnect();
+        this.observedList = null;
         this.box?.remove();
         this.bar?.remove();
         BdApi.DOM.removeStyle(this.meta.name);
@@ -279,6 +297,23 @@ module.exports = class BulkVoiceManager {
         this.move = null;
     }
 
+    /** Called by BetterDiscord whenever you navigate; the channel list may have been replaced. */
+    onSwitch() {
+        this.updateObserver();
+        if (this.selectedUsers.size) this.updateBar();
+    }
+
+    /** Watches the current channel list while there is something to highlight, and nothing otherwise. */
+    updateObserver() {
+        if (!this.observer) return;
+        const active = this.selectedUsers.size > 0 || this.movingUsers.size > 0;
+        const list = active ? document.querySelector(CHANNEL_LIST_SELECTOR) : null;
+        if (list === this.observedList && list?.isConnected) return;
+        this.observer.disconnect();
+        this.observedList = list;
+        if (list) this.observer.observe(list, { childList: true, subtree: true });
+    }
+
     /* ---------- settings ---------- */
 
     loadSettings() {
@@ -287,6 +322,15 @@ module.exports = class BulkVoiceManager {
         for (const key of Object.keys(DEFAULT_SETTINGS)) {
             this.settings[key] = typeof saved[key] === typeof DEFAULT_SETTINGS[key] ? saved[key] : DEFAULT_SETTINGS[key];
         }
+    }
+
+    showChangelogIfUpdated() {
+        const lastVersion = BdApi.Data.load(this.meta.name, "version");
+        BdApi.Data.save(this.meta.name, "version", this.meta.version);
+        if (!lastVersion || lastVersion === this.meta.version) return; // first install or no change
+        const changes = CHANGELOG[this.meta.version];
+        if (!changes) return;
+        BdApi.UI.showChangelogModal({ title: this.meta.name, subtitle: `Version ${this.meta.version}`, changes });
     }
 
     saveSettings() {
@@ -361,15 +405,15 @@ module.exports = class BulkVoiceManager {
                         },
                         {
                             type: "slider",
-                            id: "concurrency",
-                            name: "Move speed",
-                            note: "How many people are moved at the same time. Rate limits are retried automatically.",
-                            value: s.concurrency,
-                            min: 1,
-                            max: 5,
-                            step: 1,
-                            units: " at once",
-                            markers: [1, 2, 3, 4, 5]
+                            id: "actionDelay",
+                            name: "Delay between people",
+                            note: "People are handled one at a time. A longer gap is gentler on Discord's rate limits; rate-limit replies are waited out automatically.",
+                            value: s.actionDelay,
+                            min: 100,
+                            max: 1000,
+                            step: 50,
+                            units: "ms",
+                            markers: [100, 250, 500, 750, 1000]
                         },
                         {
                             type: "dropdown",
@@ -456,19 +500,18 @@ module.exports = class BulkVoiceManager {
         }
     }
 
-    static getFiber(element) {
-        const key = Object.keys(element).find(k => k.startsWith("__reactFiber$"));
-        return key ? element[key] : null;
-    }
-
+    /** Finds the user a voice-list row belongs to, via BdApi.ReactUtils. Results are cached per element. */
     static getUserIdFromElement(element) {
-        let fiber = BulkVoiceManager.getFiber(element);
+        if (userIdCache.has(element)) return userIdCache.get(element);
+        let fiber = BdApi.ReactUtils.getInternalInstance(element);
+        let id = null;
         for (let i = 0; fiber && i < 40; i++, fiber = fiber.return) {
             const props = fiber.memoizedProps;
-            if (props?.user?.id) return props.user.id;
-            if (typeof props?.userId === "string") return props.userId;
+            if (props?.user?.id) { id = props.user.id; break; }
+            if (typeof props?.userId === "string") { id = props.userId; break; }
         }
-        return null;
+        if (id) userIdCache.set(element, id);
+        return id;
     }
 
     static getChannelIdFromRow(row) {
@@ -502,6 +545,7 @@ module.exports = class BulkVoiceManager {
     }
 
     refreshHighlights() {
+        this.updateObserver();
         for (const el of document.querySelectorAll(VOICE_USER_SELECTOR)) {
             const id = BulkVoiceManager.getUserIdFromElement(el);
             el.classList.toggle("bvm-selected", !!id && this.selectedUsers.has(id));
@@ -1033,7 +1077,7 @@ module.exports = class BulkVoiceManager {
                     await sleep(Math.max(250, retryAfter * 1000) + 50);
                     continue;
                 }
-                console.error(`[${this.meta.name}] ${kind} failed for ${userId}`, err);
+                BdApi.Logger.error(this.meta.name, `${kind} failed for ${userId}`, err);
                 return false;
             }
         }
@@ -1056,7 +1100,7 @@ module.exports = class BulkVoiceManager {
         });
     }
 
-    /** Runs one action over `users` with a few in parallel, showing progress in the bar. */
+    /** Runs one action over `users`, one person at a time, showing progress in the bar. */
     async runBatch({ guildId, users, kind, value, words, channelName = null, alreadyMovedId = null }) {
         if (this.move || users.length === 0) return;
         this.guildId = guildId;
@@ -1066,21 +1110,19 @@ module.exports = class BulkVoiceManager {
         this.move = { total: users.length, done: 0, failed: 0, channelName, verb: words[1] };
         this.updateBar();
 
-        const lanes = Math.max(1, Math.min(5, Number(this.settings.concurrency) || DEFAULT_SETTINGS.concurrency, users.length));
-        const lane = async () => {
-            while (queue.length && token === this.moveToken) {
-                const id = queue.shift();
-                this.movingUsers.add(id);
-                this.refreshHighlights();
-                const ok = await this.applyWithRetry(guildId, id, kind, value, token);
-                this.movingUsers.delete(id);
-                if (ok) this.move.done++;
-                else this.move.failed++;
-                this.refreshHighlights();
-                this.updateBar();
-            }
-        };
-        await Promise.all(Array.from({ length: lanes }, lane));
+        const gap = Math.max(100, Math.min(1000, Number(this.settings.actionDelay) || DEFAULT_SETTINGS.actionDelay));
+        for (let i = 0; i < queue.length && token === this.moveToken; i++) {
+            const id = queue[i];
+            this.movingUsers.add(id);
+            this.refreshHighlights();
+            const ok = await this.applyWithRetry(guildId, id, kind, value, token);
+            this.movingUsers.delete(id);
+            if (ok) this.move.done++;
+            else this.move.failed++;
+            this.refreshHighlights();
+            this.updateBar();
+            if (i < queue.length - 1) await sleep(gap);
+        }
 
         const { done, failed, total } = this.move;
         const skipped = total - done - failed;

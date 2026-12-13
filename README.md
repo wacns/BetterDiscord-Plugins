@@ -17,7 +17,7 @@ No library or other plugin required.
 - **Mute, unmute, deafen, undeafen, disconnect**: for your selection or for everyone in a channel, from the right-click menu or the selection bar
 - **Selection bar** above your user panel: who is selected, progress while an action runs, and a button to stop it
 - Only shows actions you have permission for (Move / Mute / Deafen Members), and skips people they wouldn't change
-- Handles Discord's rate limits automatically
+- Handles people one at a time with a short gap, and waits out Discord's rate limits automatically
 
 ## Usage
 
@@ -42,7 +42,7 @@ No library or other plugin required.
 | Esc clears the selection | On |
 | Drag one to move everyone | On |
 | Keep the selection after moving | On |
-| Move speed (people at once, 1-5) | 3 |
+| Delay between people (100-1000 ms) | 250 ms |
 | Ask before moving a large group | Never |
 | Ask before disconnecting | On |
 | Highlight color | Discord blurple |
