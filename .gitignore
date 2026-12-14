@@ -1,0 +1,8 @@
+node_modules/
+*.config.json
+.DS_Store
+Thumbs.db
+# Old per-project folders, kept until the move is finished
+/BulkVoiceManager/
+/WacnsLib/
+/WhoCanAccess/
