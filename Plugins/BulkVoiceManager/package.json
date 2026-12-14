@@ -1,0 +1,26 @@
+{
+    "name": "bulkvoicemanager",
+    "version": "1.3.0",
+    "private": true,
+    "description": "BetterDiscord plugin: select several people in voice and move, mute, deafen or disconnect them all at once.",
+    "license": "MIT",
+    "author": "wacns",
+    "scripts": {
+        "build": "node scripts/build.mjs",
+        "install-plugin": "node scripts/build.mjs --install",
+        "dev": "node scripts/build.mjs --watch",
+        "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/"
+    },
+    "betterdiscord": {
+        "name": "BulkVoiceManager",
+        "author": "wacns",
+        "authorId": "734136730357071894",
+        "description": "Select several people in a voice channel and move, mute, deafen or disconnect them all at once. Ctrl/Shift + click to select, then drag one of them to another channel or use the right-click menu.",
+        "website": "https://github.com/wacns/BulkVoiceManager",
+        "source": "https://raw.githubusercontent.com/wacns/BulkVoiceManager/main/BulkVoiceManager.plugin.js",
+        "wacnsLib": "^1.0.0"
+    },
+    "devDependencies": {
+        "esbuild": "^0.25.0"
+    }
+}
