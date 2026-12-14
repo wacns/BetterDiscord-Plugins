@@ -1,28 +1,19 @@
-// Shared test setup: the BUILT BulkVoiceManager.plugin.js and the built ../WacnsLib/0WacnsLib.plugin.js, run inside a
+// Shared test setup: the BUILT BulkVoiceManager.plugin.js and the built Library/0WacnsLib.plugin.js, run inside a
 // small fake BetterDiscord on a jsdom page with a fake voice channel list. Adapted from WacnsLib's
-// test/lifecycle.test.mjs. Run `npm run build` first (npm test does not build).
+// test/lifecycle.test.mjs. `npm test` at the repository root builds everything first.
 //
 // This file has no tests of its own; node --test just loads it.
 import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const libRoot = path.resolve(root, "..", "WacnsLib");
+const libRoot = path.resolve(root, "..", "..", "Library");
 
 export const PLUGIN_CODE = fs.readFileSync(path.join(root, "BulkVoiceManager.plugin.js"), "utf8");
 export const LIB_CODE = fs.readFileSync(path.join(libRoot, "0WacnsLib.plugin.js"), "utf8");
 
-// jsdom: this repo's own copy if installed, otherwise WacnsLib's (no extra install needed).
-function loadJsdom() {
-    for (const from of [path.join(root, "package.json"), path.join(libRoot, "package.json")]) {
-        try { return createRequire(from)("jsdom"); }
-        catch { /* try the next one */ }
-    }
-    throw new Error("jsdom not found: run npm install in ../WacnsLib (or add jsdom here)");
-}
-const { JSDOM } = loadJsdom();
+import { JSDOM } from "jsdom";
 
 /** The meta header BetterDiscord reads (`@name`, `@version`, `@wacnsLib`, ...). */
 export function parseMeta(code) {

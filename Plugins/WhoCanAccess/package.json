@@ -1,0 +1,13 @@
+{
+    "name": "whocanaccess",
+    "version": "1.0.0",
+    "private": true,
+    "description": "BetterDiscord plugin: right-click a channel to see who can access it, and why.",
+    "betterdiscord": {
+        "name": "WhoCanAccess",
+        "author": "wacns",
+        "authorId": "734136730357071894",
+        "description": "Right-click any channel and choose \"Who can access\" to see which members and roles can view it (or use any other permission there), with the exact reason for each: roles, channel overrides, Administrator, owner or timeout.",
+        "wacnsLib": "^1.0.0"
+    }
+}

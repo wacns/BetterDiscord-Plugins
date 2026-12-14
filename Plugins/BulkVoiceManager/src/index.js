@@ -2,7 +2,7 @@ import CSS from "./styles.css";
 import CHANGELOG from "./changelog.js";
 import SelectionBar from "./SelectionBar.js";
 import buildSettingsSchema from "./settingsPanel.js";
-import { LibGate } from "./vendor/LibGate.js";
+import { LibGate } from "wacnslib/gate";
 import {
     ACTIONS, CHANNEL_LIST_SELECTOR, CHANNEL_ROW_SELECTOR, DEFAULT_SETTINGS, DRAG_THRESHOLD,
     MAX_RETRIES, MOVE_MEMBERS, VOICE_CHANNEL_TYPES, VOICE_USER_SELECTOR

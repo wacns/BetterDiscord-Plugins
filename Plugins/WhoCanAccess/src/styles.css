@@ -1,0 +1,170 @@
+/* WhoCanAccess. Colours come from Discord's own theme variables (old and new names) so light, dark and custom themes all work. */
+
+.wca-root {
+    --wca-bg: var(--background-secondary, var(--background-base-lower, #2b2d31));
+    --wca-bg-alt: var(--background-secondary-alt, var(--background-base-lowest, #232428));
+    --wca-hover: var(--background-modifier-hover, rgba(78, 80, 88, 0.3));
+    --wca-border: var(--background-modifier-accent, var(--border-subtle, rgba(78, 80, 88, 0.48)));
+    --wca-text: var(--text-normal, var(--text-default, #dbdee1));
+    --wca-muted: var(--text-muted, #949ba4);
+    --wca-strong: var(--header-primary, var(--text-strong, #f2f3f5));
+    --wca-allow: var(--status-positive, var(--green-360, #23a55a));
+    --wca-deny: var(--status-danger, var(--red-400, #f23f43));
+    --wca-special: var(--status-warning, var(--yellow-300, #f0b232));
+    --wca-accent: var(--brand-500, var(--brand-experiment, #5865f2));
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--wca-text);
+    font-size: 14px;
+    line-height: 1.35;
+    min-width: 0;
+}
+
+
+.wca-sub { color: var(--wca-muted); font-size: 13px; margin-top: -4px; }
+
+.wca-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.wca-select, .wca-search {
+    background: var(--wca-bg-alt);
+    color: var(--wca-text);
+    border: 1px solid var(--wca-border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font: inherit;
+    outline: none;
+    min-width: 0;
+}
+.wca-select { flex: 1 1 220px; cursor: pointer; }
+.wca-search { flex: 1 1 180px; }
+.wca-select:focus, .wca-search:focus { border-color: var(--wca-accent); }
+.wca-select option, .wca-select optgroup { background: var(--wca-bg-alt); color: var(--wca-text); }
+
+.wca-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--wca-border); }
+.wca-tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--wca-muted);
+    padding: 6px 10px;
+    margin-bottom: -1px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+.wca-tab:hover { color: var(--wca-text); }
+.wca-tab.wca-active { color: var(--wca-strong); border-bottom-color: var(--wca-accent); }
+.wca-count { margin-left: 4px; font-size: 12px; opacity: 0.8; }
+
+.wca-note {
+    background: var(--wca-bg-alt);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--wca-muted);
+}
+.wca-note.wca-warn { background: color-mix(in srgb, var(--wca-special) 14%, var(--wca-bg-alt)); color: var(--wca-text); }
+
+.wca-list {
+    display: flex;
+    flex-direction: column;
+    /* Sized to fit inside BetterDiscord's large modal (at most min(960px, 70vh) tall) so only the list scrolls. */
+    max-height: max(180px, calc(min(960px, 70vh) - 400px));
+    overflow-y: auto;
+    margin: 0 -6px;
+    padding: 0 6px;
+}
+
+.wca-list::-webkit-scrollbar { width: 8px; }
+.wca-list::-webkit-scrollbar-track { background: transparent; }
+.wca-list::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-auto-thumb, var(--scrollbar-thin-thumb, rgba(26, 27, 30, 0.9)));
+    border-radius: 4px;
+}
+
+.wca-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    min-width: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    width: 100%;
+}
+.wca-row:hover, .wca-row:focus-visible { background: var(--wca-hover); outline: none; }
+.wca-row.wca-open { background: var(--wca-hover); }
+
+.wca-avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; object-fit: cover; }
+.wca-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; margin: 0 10px; background: var(--wca-muted); }
+
+.wca-names { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.wca-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.wca-name { color: var(--wca-strong); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.wca-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wca-handle { color: var(--wca-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wca-tag {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: var(--wca-accent);
+    color: #fff;
+    border-radius: 3px;
+    padding: 0 4px;
+    flex: none;
+}
+
+.wca-reason {
+    flex: 0 1 auto;
+    max-width: 45%;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: var(--wca-bg-alt);
+    color: var(--wca-muted);
+}
+.wca-tone-allow { color: var(--wca-allow); }
+.wca-tone-deny { color: var(--wca-deny); }
+.wca-tone-special { color: var(--wca-special); }
+.wca-tone-role { color: var(--wca-text); }
+
+.wca-steps {
+    list-style: none;
+    margin: 2px 0 8px 50px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+}
+.wca-step { display: flex; gap: 8px; align-items: baseline; }
+.wca-step-mark { flex: none; width: 14px; text-align: center; font-weight: 700; }
+.wca-step-allow .wca-step-mark { color: var(--wca-allow); }
+.wca-step-deny .wca-step-mark { color: var(--wca-deny); }
+.wca-step-label { color: var(--wca-strong); font-weight: 500; }
+.wca-step-detail { color: var(--wca-muted); }
+
+.wca-empty { color: var(--wca-muted); text-align: center; padding: 24px 0; }
+
+.wca-more {
+    align-self: center;
+    margin: 6px 0;
+    background: var(--wca-bg-alt);
+    border: 1px solid var(--wca-border);
+    color: var(--wca-text);
+    border-radius: 6px;
+    padding: 5px 14px;
+    font: inherit;
+    cursor: pointer;
+}
+.wca-more:hover { background: var(--wca-hover); }

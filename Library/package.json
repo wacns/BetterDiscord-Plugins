@@ -1,0 +1,13 @@
+{
+    "name": "wacnslib",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Shared library plugin for wacns's BetterDiscord plugins.",
+    "betterdiscord": {
+        "name": "WacnsLib",
+        "fileName": "0WacnsLib.plugin.js",
+        "author": "wacns",
+        "authorId": "734136730357071894",
+        "description": "Shared library for wacns's plugins (WhoCanAccess, BulkVoiceManager and others). It does nothing on its own; keep it enabled while you use them."
+    }
+}

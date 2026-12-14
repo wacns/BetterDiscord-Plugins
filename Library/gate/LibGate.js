@@ -1,6 +1,5 @@
-// Copied from WacnsLib 1.0.0 (gate/LibGate.js) by `npm run sync`. Edit it there, not here.
 /**
- * LibGate: connects a plugin to WacnsLib. Each plugin bundles a copy of this file (it is not loaded at runtime from
+ * LibGate: connects a plugin to WacnsLib. Each plugin bundles this file at build time (it is not loaded at runtime from
  * anywhere), so a plugin can always explain what is wrong even when the library is missing.
  *
  * Usage in a plugin:
@@ -16,7 +15,7 @@
  */
 
 const LIB = "WacnsLib";
-const LIB_URL = "https://github.com/wacns/WacnsLib";
+const LIB_URL = "https://github.com/wacns/BetterDiscord-Plugins/tree/main/Library";
 const WAIT_MS = 5000;
 
 const NOTICE_TEXT = {

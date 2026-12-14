@@ -1,0 +1,20 @@
+{
+    "name": "betterdiscord-plugins",
+    "private": true,
+    "description": "wacns's BetterDiscord plugins and the WacnsLib library they share.",
+    "license": "MIT",
+    "author": "wacns",
+    "repository": "https://github.com/wacns/BetterDiscord-Plugins",
+    "scripts": {
+        "build": "node scripts/build.mjs",
+        "install-plugins": "node scripts/build.mjs --install",
+        "dev": "node scripts/build.mjs --watch",
+        "test": "node scripts/build.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"Library/test/**/*.test.mjs\" \"Plugins/*/test/**/*.test.mjs\""
+    },
+    "devDependencies": {
+        "esbuild": "^0.25.0",
+        "jsdom": "^25.0.1",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1"
+    }
+}

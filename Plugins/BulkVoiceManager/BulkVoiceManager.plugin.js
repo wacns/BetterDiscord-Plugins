@@ -4,8 +4,8 @@
  * @version 1.3.0
  * @author wacns
  * @authorId 734136730357071894
- * @website https://github.com/wacns/BulkVoiceManager
- * @source https://raw.githubusercontent.com/wacns/BulkVoiceManager/main/BulkVoiceManager.plugin.js
+ * @website https://github.com/wacns/BetterDiscord-Plugins/tree/main/Plugins/BulkVoiceManager
+ * @source https://raw.githubusercontent.com/wacns/BetterDiscord-Plugins/main/Plugins/BulkVoiceManager/BulkVoiceManager.plugin.js
  * @wacnsLib ^1.0.0
  */
 
@@ -27,17 +27,17 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// src/index.js
+// Plugins/BulkVoiceManager/src/index.js
 var index_exports = {};
 __export(index_exports, {
   default: () => BulkVoiceManager
 });
 module.exports = __toCommonJS(index_exports);
 
-// src/styles.css
-var styles_default = "/* ---------- people in the voice list ---------- */\n\n.bvm-selected > div {\n    border-radius: 6px;\n    background: color-mix(in srgb, var(--bvm-accent) 18%, transparent) !important;\n    box-shadow: inset 3px 0 0 var(--bvm-accent);\n    transition: background-color .12s ease;\n}\n.bvm-selected > div:hover {\n    background: color-mix(in srgb, var(--bvm-accent) 26%, transparent) !important;\n}\n.bvm-candidate > div {\n    border-radius: 6px;\n    background: color-mix(in srgb, var(--bvm-accent) 12%, transparent) !important;\n    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bvm-accent) 70%, transparent);\n}\n.bvm-candidate.bvm-removing > div {\n    background: color-mix(in srgb, var(--status-danger, #f23f43) 12%, transparent) !important;\n    box-shadow: inset 0 0 0 1px var(--status-danger, #f23f43);\n}\n.bvm-moving > div {\n    animation: bvm-pulse .9s ease-in-out infinite;\n}\n@keyframes bvm-pulse { 50% { opacity: .4; } }\n\n/* ---------- drag-to-select box ---------- */\n\n.bvm-box {\n    position: fixed;\n    z-index: 10000;\n    pointer-events: none;\n    border: 1px solid var(--bvm-accent);\n    background: color-mix(in srgb, var(--bvm-accent) 12%, transparent);\n    border-radius: 4px;\n}\n.bvm-box.bvm-removing {\n    border-color: var(--status-danger, #f23f43);\n    background: color-mix(in srgb, var(--status-danger, #f23f43) 10%, transparent);\n}\n\n/* ---------- selection bar ---------- */\n\n.bvm-bar {\n    position: fixed;\n    z-index: 10000;\n    box-sizing: border-box;\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n    padding: 10px;\n    border-radius: 8px;\n    background: var(--background-floating, #111214);\n    border: 1px solid var(--border-subtle, #ffffff14);\n    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);\n    color: var(--text-normal, #dbdee1);\n    font-family: var(--font-primary, inherit);\n    user-select: none;\n    transition: opacity .15s ease, transform .15s ease;\n}\n.bvm-bar.bvm-hidden {\n    opacity: 0;\n    transform: translateY(8px);\n    pointer-events: none;\n}\n.bvm-row {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n}\n.bvm-avatars {\n    display: flex;\n    flex: none;\n}\n.bvm-avatars img, .bvm-avatars span {\n    width: 24px;\n    height: 24px;\n    border-radius: 50%;\n    border: 2px solid var(--background-floating, #111214);\n    margin-left: -8px;\n    object-fit: cover;\n    background: var(--background-modifier-accent, #4e5058);\n}\n.bvm-avatars > :first-child { margin-left: 0; }\n.bvm-avatars span {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    box-sizing: border-box;\n    font-size: 10px;\n    font-weight: 700;\n    color: var(--text-normal, #dbdee1);\n}\n.bvm-title {\n    flex: 1;\n    min-width: 0;\n    font-size: 14px;\n    font-weight: 600;\n    line-height: 18px;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n.bvm-hint {\n    margin-top: -4px;\n    font-size: 12px;\n    line-height: 16px;\n    color: var(--text-muted, #949ba4);\n}\n.bvm-progress {\n    height: 4px;\n    border-radius: 2px;\n    background: var(--background-modifier-accent, #4e505899);\n    overflow: hidden;\n}\n.bvm-progress > div {\n    height: 100%;\n    width: 0;\n    border-radius: 2px;\n    background: var(--bvm-accent);\n    transition: width .2s ease;\n}\n.bvm-close {\n    flex: none;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 24px;\n    height: 24px;\n    padding: 0;\n    border: 0;\n    border-radius: 4px;\n    background: transparent;\n    color: var(--interactive-normal, #b5bac1);\n    cursor: pointer;\n}\n.bvm-close:hover {\n    background: var(--background-modifier-hover, #4e50583d);\n    color: var(--interactive-hover, #dbdee1);\n}\n.bvm-actions {\n    display: flex;\n    gap: 6px;\n}\n.bvm-action {\n    flex: 1 1 auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    height: 28px;\n    padding: 0 6px;\n    border: 0;\n    border-radius: 4px;\n    background: var(--background-modifier-hover, #4e50583d);\n    color: var(--interactive-normal, #b5bac1);\n    font-family: inherit;\n    font-size: 12px;\n    font-weight: 600;\n    white-space: nowrap;\n    cursor: pointer;\n}\n.bvm-action:hover {\n    background: var(--background-modifier-active, #4e505866);\n    color: var(--interactive-hover, #dbdee1);\n}\n.bvm-action.bvm-danger {\n    color: var(--status-danger, #f23f43);\n}\n.bvm-action.bvm-danger:hover {\n    background: color-mix(in srgb, var(--status-danger, #f23f43) 20%, transparent);\n}\n";
+// Plugins/BulkVoiceManager/src/styles.css
+var styles_default = "/* ---------- people in the voice list ---------- */\r\n\r\n.bvm-selected > div {\r\n    border-radius: 6px;\r\n    background: color-mix(in srgb, var(--bvm-accent) 18%, transparent) !important;\r\n    box-shadow: inset 3px 0 0 var(--bvm-accent);\r\n    transition: background-color .12s ease;\r\n}\r\n.bvm-selected > div:hover {\r\n    background: color-mix(in srgb, var(--bvm-accent) 26%, transparent) !important;\r\n}\r\n.bvm-candidate > div {\r\n    border-radius: 6px;\r\n    background: color-mix(in srgb, var(--bvm-accent) 12%, transparent) !important;\r\n    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bvm-accent) 70%, transparent);\r\n}\r\n.bvm-candidate.bvm-removing > div {\r\n    background: color-mix(in srgb, var(--status-danger, #f23f43) 12%, transparent) !important;\r\n    box-shadow: inset 0 0 0 1px var(--status-danger, #f23f43);\r\n}\r\n.bvm-moving > div {\r\n    animation: bvm-pulse .9s ease-in-out infinite;\r\n}\r\n@keyframes bvm-pulse { 50% { opacity: .4; } }\r\n\r\n/* ---------- drag-to-select box ---------- */\r\n\r\n.bvm-box {\r\n    position: fixed;\r\n    z-index: 10000;\r\n    pointer-events: none;\r\n    border: 1px solid var(--bvm-accent);\r\n    background: color-mix(in srgb, var(--bvm-accent) 12%, transparent);\r\n    border-radius: 4px;\r\n}\r\n.bvm-box.bvm-removing {\r\n    border-color: var(--status-danger, #f23f43);\r\n    background: color-mix(in srgb, var(--status-danger, #f23f43) 10%, transparent);\r\n}\r\n\r\n/* ---------- selection bar ---------- */\r\n\r\n.bvm-bar {\r\n    position: fixed;\r\n    z-index: 10000;\r\n    box-sizing: border-box;\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 8px;\r\n    padding: 10px;\r\n    border-radius: 8px;\r\n    background: var(--background-floating, #111214);\r\n    border: 1px solid var(--border-subtle, #ffffff14);\r\n    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);\r\n    color: var(--text-normal, #dbdee1);\r\n    font-family: var(--font-primary, inherit);\r\n    user-select: none;\r\n    transition: opacity .15s ease, transform .15s ease;\r\n}\r\n.bvm-bar.bvm-hidden {\r\n    opacity: 0;\r\n    transform: translateY(8px);\r\n    pointer-events: none;\r\n}\r\n.bvm-row {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 8px;\r\n}\r\n.bvm-avatars {\r\n    display: flex;\r\n    flex: none;\r\n}\r\n.bvm-avatars img, .bvm-avatars span {\r\n    width: 24px;\r\n    height: 24px;\r\n    border-radius: 50%;\r\n    border: 2px solid var(--background-floating, #111214);\r\n    margin-left: -8px;\r\n    object-fit: cover;\r\n    background: var(--background-modifier-accent, #4e5058);\r\n}\r\n.bvm-avatars > :first-child { margin-left: 0; }\r\n.bvm-avatars span {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    box-sizing: border-box;\r\n    font-size: 10px;\r\n    font-weight: 700;\r\n    color: var(--text-normal, #dbdee1);\r\n}\r\n.bvm-title {\r\n    flex: 1;\r\n    min-width: 0;\r\n    font-size: 14px;\r\n    font-weight: 600;\r\n    line-height: 18px;\r\n    white-space: nowrap;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n}\r\n.bvm-hint {\r\n    margin-top: -4px;\r\n    font-size: 12px;\r\n    line-height: 16px;\r\n    color: var(--text-muted, #949ba4);\r\n}\r\n.bvm-progress {\r\n    height: 4px;\r\n    border-radius: 2px;\r\n    background: var(--background-modifier-accent, #4e505899);\r\n    overflow: hidden;\r\n}\r\n.bvm-progress > div {\r\n    height: 100%;\r\n    width: 0;\r\n    border-radius: 2px;\r\n    background: var(--bvm-accent);\r\n    transition: width .2s ease;\r\n}\r\n.bvm-close {\r\n    flex: none;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    width: 24px;\r\n    height: 24px;\r\n    padding: 0;\r\n    border: 0;\r\n    border-radius: 4px;\r\n    background: transparent;\r\n    color: var(--interactive-normal, #b5bac1);\r\n    cursor: pointer;\r\n}\r\n.bvm-close:hover {\r\n    background: var(--background-modifier-hover, #4e50583d);\r\n    color: var(--interactive-hover, #dbdee1);\r\n}\r\n.bvm-actions {\r\n    display: flex;\r\n    gap: 6px;\r\n}\r\n.bvm-action {\r\n    flex: 1 1 auto;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    height: 28px;\r\n    padding: 0 6px;\r\n    border: 0;\r\n    border-radius: 4px;\r\n    background: var(--background-modifier-hover, #4e50583d);\r\n    color: var(--interactive-normal, #b5bac1);\r\n    font-family: inherit;\r\n    font-size: 12px;\r\n    font-weight: 600;\r\n    white-space: nowrap;\r\n    cursor: pointer;\r\n}\r\n.bvm-action:hover {\r\n    background: var(--background-modifier-active, #4e505866);\r\n    color: var(--interactive-hover, #dbdee1);\r\n}\r\n.bvm-action.bvm-danger {\r\n    color: var(--status-danger, #f23f43);\r\n}\r\n.bvm-action.bvm-danger:hover {\r\n    background: color-mix(in srgb, var(--status-danger, #f23f43) 20%, transparent);\r\n}\r\n";
 
-// src/changelog.js
+// Plugins/BulkVoiceManager/src/changelog.js
 var changelog_default = {
   "1.3.0": [
     {
@@ -87,7 +87,7 @@ var changelog_default = {
   ]
 };
 
-// src/constants.js
+// Plugins/BulkVoiceManager/src/constants.js
 var VOICE_CHANNEL_TYPES = /* @__PURE__ */ new Set([2, 13]);
 var MUTE_MEMBERS = 1n << 22n;
 var DEAFEN_MEMBERS = 1n << 23n;
@@ -123,7 +123,7 @@ var VOICE_USER_SELECTOR = '[class^="voiceUser"], [class*=" voiceUser"]';
 var CHANNEL_ROW_SELECTOR = '[data-list-item-id^="channels___"]';
 var CHANNEL_LIST_SELECTOR = '#channels, [data-list-id="channels"]';
 
-// src/SelectionBar.js
+// Plugins/BulkVoiceManager/src/SelectionBar.js
 var ICONS = {
   close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.4 4L12 10.4L5.6 4L4 5.6L10.4 12L4 18.4L5.6 20L12 13.6L18.4 20L20 18.4L13.6 12L20 5.6L18.4 4Z"/></svg>'
 };
@@ -255,7 +255,7 @@ var SelectionBar = class {
   }
 };
 
-// src/settingsPanel.js
+// Plugins/BulkVoiceManager/src/settingsPanel.js
 function buildSettingsSchema(s) {
   const mod = MODIFIER_LABELS[s.selectKey];
   return [
@@ -382,9 +382,9 @@ function buildSettingsSchema(s) {
   ];
 }
 
-// src/vendor/LibGate.js
+// Library/gate/LibGate.js
 var LIB = "WacnsLib";
-var LIB_URL = "https://github.com/wacns/WacnsLib";
+var LIB_URL = "https://github.com/wacns/BetterDiscord-Plugins/tree/main/Library";
 var WAIT_MS = 5e3;
 var NOTICE_TEXT = {
   "missing": (names) => `${names} ${verb(names)} the WacnsLib library plugin. Download it, put it in your plugins folder and enable it.`,
@@ -579,7 +579,7 @@ var LibGate = class {
   }
 };
 
-// src/index.js
+// Plugins/BulkVoiceManager/src/index.js
 var BulkVoiceManager = class {
   constructor(meta) {
     this.meta = meta;

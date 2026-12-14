@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html><head>
+<!-- Static snapshot of the real WhoCanAccess window rendered with made-up data, used for the README screenshot. --><meta charset="utf-8">
+<style>
+:root{--background-primary:#313338;--background-secondary:#2b2d31;--background-secondary-alt:#232428;--background-tertiary:#1e1f22;--background-modifier-hover:rgba(78,80,88,.3);--background-modifier-accent:rgba(78,80,88,.48);--text-normal:#dbdee1;--text-muted:#949ba4;--header-primary:#f2f3f5;--status-positive:#23a55a;--status-danger:#f23f43;--status-warning:#f0b232;--brand-500:#5865f2}
+body{margin:0;background:#111214;font-family:"gg sans","Noto Sans","Segoe UI",sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:28px;min-height:100vh;box-sizing:border-box}
+[role=dialog]{background:var(--background-primary);border-radius:8px;width:800px;max-height:min(960px,70vh);display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.5);overflow:hidden}
+.mh{padding:16px 16px 8px;color:#f2f3f5;font-size:20px;font-weight:600}
+.mb{padding:0 16px 16px;overflow:auto;flex:1 1 auto}
+.mf{background:var(--background-secondary);padding:14px 16px;display:flex;justify-content:flex-end}
+.mf button{background:#5865f2;color:#fff;border:0;border-radius:4px;padding:8px 18px;font:inherit;font-weight:500}
+.ctx{position:fixed;background:#111214;border-radius:4px;padding:6px 8px;color:#dbdee1;font-size:14px}
+</style><style id="WhoCanAccess">/* WhoCanAccess. Colours come from Discord's own theme variables (old and new names) so light, dark and custom themes all work. */
+
+
+
+.wca-root {
+
+    --wca-bg: var(--background-secondary, var(--background-base-lower, #2b2d31));
+
+    --wca-bg-alt: var(--background-secondary-alt, var(--background-base-lowest, #232428));
+
+    --wca-hover: var(--background-modifier-hover, rgba(78, 80, 88, 0.3));
+
+    --wca-border: var(--background-modifier-accent, var(--border-subtle, rgba(78, 80, 88, 0.48)));
+
+    --wca-text: var(--text-normal, var(--text-default, #dbdee1));
+
+    --wca-muted: var(--text-muted, #949ba4);
+
+    --wca-strong: var(--header-primary, var(--text-strong, #f2f3f5));
+
+    --wca-allow: var(--status-positive, var(--green-360, #23a55a));
+
+    --wca-deny: var(--status-danger, var(--red-400, #f23f43));
+
+    --wca-special: var(--status-warning, var(--yellow-300, #f0b232));
+
+    --wca-accent: var(--brand-500, var(--brand-experiment, #5865f2));
+
+
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    color: var(--wca-text);
+
+    font-size: 14px;
+
+    line-height: 1.35;
+
+    min-width: 0;
+
+}
+
+
+
+
+
+.wca-sub { color: var(--wca-muted); font-size: 13px; margin-top: -4px; }
+
+
+
+.wca-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+
+
+.wca-select, .wca-search {
+
+    background: var(--wca-bg-alt);
+
+    color: var(--wca-text);
+
+    border: 1px solid var(--wca-border);
+
+    border-radius: 6px;
+
+    padding: 7px 10px;
+
+    font: inherit;
+
+    outline: none;
+
+    min-width: 0;
+
+}
+
+.wca-select { flex: 1 1 220px; cursor: pointer; }
+
+.wca-search { flex: 1 1 180px; }
+
+.wca-select:focus, .wca-search:focus { border-color: var(--wca-accent); }
+
+.wca-select option, .wca-select optgroup { background: var(--wca-bg-alt); color: var(--wca-text); }
+
+
+
+.wca-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--wca-border); }
+
+.wca-tab {
+
+    background: none;
+
+    border: none;
+
+    border-bottom: 2px solid transparent;
+
+    color: var(--wca-muted);
+
+    padding: 6px 10px;
+
+    margin-bottom: -1px;
+
+    font: inherit;
+
+    font-weight: 500;
+
+    cursor: pointer;
+
+}
+
+.wca-tab:hover { color: var(--wca-text); }
+
+.wca-tab.wca-active { color: var(--wca-strong); border-bottom-color: var(--wca-accent); }
+
+.wca-count { margin-left: 4px; font-size: 12px; opacity: 0.8; }
+
+
+
+.wca-note {
+
+    background: var(--wca-bg-alt);
+
+    border-radius: 6px;
+
+    padding: 8px 10px;
+
+    font-size: 13px;
+
+    color: var(--wca-muted);
+
+}
+
+.wca-note.wca-warn { background: color-mix(in srgb, var(--wca-special) 14%, var(--wca-bg-alt)); color: var(--wca-text); }
+
+
+
+.wca-list {
+
+    display: flex;
+
+    flex-direction: column;
+
+    /* Sized to fit inside BetterDiscord's large modal (at most min(960px, 70vh) tall) so only the list scrolls. */
+
+    max-height: max(180px, calc(min(960px, 70vh) - 400px));
+
+    overflow-y: auto;
+
+    margin: 0 -6px;
+
+    padding: 0 6px;
+
+}
+
+
+
+.wca-list::-webkit-scrollbar { width: 8px; }
+
+.wca-list::-webkit-scrollbar-track { background: transparent; }
+
+.wca-list::-webkit-scrollbar-thumb {
+
+    background: var(--scrollbar-auto-thumb, var(--scrollbar-thin-thumb, rgba(26, 27, 30, 0.9)));
+
+    border-radius: 4px;
+
+}
+
+
+
+.wca-row {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 6px 8px;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    min-width: 0;
+
+    background: none;
+
+    border: none;
+
+    color: inherit;
+
+    font: inherit;
+
+    text-align: left;
+
+    width: 100%;
+
+}
+
+.wca-row:hover, .wca-row:focus-visible { background: var(--wca-hover); outline: none; }
+
+.wca-row.wca-open { background: var(--wca-hover); }
+
+
+
+.wca-avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; object-fit: cover; }
+
+.wca-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; margin: 0 10px; background: var(--wca-muted); }
+
+
+
+.wca-names { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+
+.wca-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+
+.wca-name { color: var(--wca-strong); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.wca-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.wca-handle { color: var(--wca-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.wca-tag {
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    background: var(--wca-accent);
+
+    color: #fff;
+
+    border-radius: 3px;
+
+    padding: 0 4px;
+
+    flex: none;
+
+}
+
+
+
+.wca-reason {
+
+    flex: 0 1 auto;
+
+    max-width: 45%;
+
+    font-size: 12px;
+
+    padding: 2px 8px;
+
+    border-radius: 10px;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    background: var(--wca-bg-alt);
+
+    color: var(--wca-muted);
+
+}
+
+.wca-tone-allow { color: var(--wca-allow); }
+
+.wca-tone-deny { color: var(--wca-deny); }
+
+.wca-tone-special { color: var(--wca-special); }
+
+.wca-tone-role { color: var(--wca-text); }
+
+
+
+.wca-steps {
+
+    list-style: none;
+
+    margin: 2px 0 8px 50px;
+
+    padding: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 4px;
+
+    font-size: 13px;
+
+}
+
+.wca-step { display: flex; gap: 8px; align-items: baseline; }
+
+.wca-step-mark { flex: none; width: 14px; text-align: center; font-weight: 700; }
+
+.wca-step-allow .wca-step-mark { color: var(--wca-allow); }
+
+.wca-step-deny .wca-step-mark { color: var(--wca-deny); }
+
+.wca-step-label { color: var(--wca-strong); font-weight: 500; }
+
+.wca-step-detail { color: var(--wca-muted); }
+
+
+
+.wca-empty { color: var(--wca-muted); text-align: center; padding: 24px 0; }
+
+
+
+.wca-more {
+
+    align-self: center;
+
+    margin: 6px 0;
+
+    background: var(--wca-bg-alt);
+
+    border: 1px solid var(--wca-border);
+
+    color: var(--wca-text);
+
+    border-radius: 6px;
+
+    padding: 5px 14px;
+
+    font: inherit;
+
+    cursor: pointer;
+
+}
+
+.wca-more:hover { background: var(--wca-hover); }
+
+</style><title>item:Who can access</title></head><body>
+<div id="host"><div role="dialog"><div class="mh">Who can access #staff-chat</div><div class="mb"><div class="wca-root"><div class="wca-sub">Text channel in Team</div><div class="wca-controls"><select class="wca-select" aria-label="Permission to check"><optgroup label="General"><option value="VIEW_CHANNEL">View Channel</option><option value="MANAGE_CHANNELS">Manage Channel</option><option value="MANAGE_ROLES">Manage Permissions</option><option value="MANAGE_WEBHOOKS">Manage Webhooks</option></optgroup><optgroup label="Membership"><option value="CREATE_INSTANT_INVITE">Create Invite</option></optgroup><optgroup label="Text"><option value="SEND_MESSAGES">Send Messages</option><option value="SEND_MESSAGES_IN_THREADS">Send Messages in Threads</option><option value="CREATE_PUBLIC_THREADS">Create Public Threads</option><option value="CREATE_PRIVATE_THREADS">Create Private Threads</option><option value="EMBED_LINKS">Embed Links</option><option value="ATTACH_FILES">Attach Files</option><option value="ADD_REACTIONS">Add Reactions</option><option value="USE_EXTERNAL_EMOJIS">Use External Emoji</option><option value="USE_EXTERNAL_STICKERS">Use External Stickers</option><option value="MENTION_EVERYONE">Mention @everyone, @here and All Roles</option><option value="MANAGE_MESSAGES">Manage Messages</option><option value="PIN_MESSAGES">Pin Messages</option><option value="BYPASS_SLOWMODE">Bypass Slowmode</option><option value="MANAGE_THREADS">Manage Threads</option><option value="READ_MESSAGE_HISTORY">Read Message History</option><option value="SEND_TTS_MESSAGES">Send Text-to-Speech Messages</option><option value="SEND_VOICE_MESSAGES">Send Voice Messages</option><option value="SEND_POLLS">Create Polls</option></optgroup><optgroup label="Apps"><option value="USE_APPLICATION_COMMANDS">Use Application Commands</option><option value="USE_EMBEDDED_ACTIVITIES">Use Activities</option><option value="USE_EXTERNAL_APPS">Use External Apps</option></optgroup></select><input class="wca-search" type="search" placeholder="Search members" aria-label="Search members" value=""></div><div class="wca-tabs" role="tablist" aria-label="Results"><button id="wca-tab-allowed" type="button" role="tab" aria-selected="true" aria-controls="wca-panel" tabindex="0" class="wca-tab wca-active">Can<span class="wca-count">7</span></button><button id="wca-tab-denied" type="button" role="tab" aria-selected="false" aria-controls="wca-panel" tabindex="-1" class="wca-tab">Can't<span class="wca-count">18</span></button><button id="wca-tab-roles" type="button" role="tab" aria-selected="false" aria-controls="wca-panel" tabindex="-1" class="wca-tab">Roles<span class="wca-count">7</span></button></div><div class="wca-note">Showing the 25 members Discord has loaded out of 1,342. Discord mostly loads members who are online or recently active, and this plugin doesn't make it load more. The Roles tab is always complete.</div><div class="wca-list" id="wca-panel" role="tabpanel" aria-labelledby="wca-tab-allowed"><button type="button" class="wca-row" aria-expanded="false"><img class="wca-avatar" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%235865f2'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-size%3D'28'%20text-anchor%3D'middle'%20fill%3D'white'%20font-family%3D'Segoe%20UI'%3EA%3C%2Ftext%3E%3C%2Fsvg%3E" alt=""><span class="wca-names"><span class="wca-name-row"><span class="wca-name" style="color: rgb(230, 126, 34);">Mira Kade</span></span><span class="wca-handle">mirak</span></span><span class="wca-reason wca-tone-special" title="Server owner">Server owner</span></button><button type="button" class="wca-row" aria-expanded="false"><img class="wca-avatar" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%23faa61a'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-size%3D'28'%20text-anchor%3D'middle'%20fill%3D'white'%20font-family%3D'Segoe%20UI'%3EC%3C%2Ftext%3E%3C%2Fsvg%3E" alt=""><span class="wca-names"><span class="wca-name-row"><span class="wca-name" style="color: rgb(52, 152, 219);">Lena Ortiz</span></span><span class="wca-handle">lena.o</span></span><span class="wca-reason wca-tone-allow" title="Allowed here for @Moderator">Allowed here for @Moderator</span></button><button type="button" class="wca-row wca-open" aria-expanded="true"><img class="wca-avatar" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%233ba55c'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-size%3D'28'%20text-anchor%3D'middle'%20fill%3D'white'%20font-family%3D'Segoe%20UI'%3EB%3C%2Ftext%3E%3C%2Fsvg%3E" alt=""><span class="wca-names"><span class="wca-name-row"><span class="wca-name" style="color: rgb(52, 152, 219);">Tobias Rhee</span></span><span class="wca-handle">tobi</span></span><span class="wca-reason wca-tone-allow" title="Allowed here for @Moderator">Allowed here for @Moderator</span></button><ul class="wca-steps"><li class="wca-step wca-step-allow"><span class="wca-step-mark" aria-hidden="true">✓</span><span><span class="wca-step-label">Server roles</span><span class="wca-step-detail"> Granted by @everyone.</span></span></li><li class="wca-step wca-step-deny"><span class="wca-step-mark" aria-hidden="true">✕</span><span><span class="wca-step-label">@everyone override</span><span class="wca-step-detail"> This channel denies it for @everyone.</span></span></li><li class="wca-step wca-step-allow"><span class="wca-step-mark" aria-hidden="true">✓</span><span><span class="wca-step-label">Role overrides</span><span class="wca-step-detail"> Allowed here for @Moderator, @Staff.</span></span></li><li class="wca-step wca-step-allow"><span class="wca-step-mark" aria-hidden="true">✓</span><span><span class="wca-step-label">Result: allowed</span></span></li></ul><button type="button" class="wca-row" aria-expanded="false"><img class="wca-avatar" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%235865f2'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-size%3D'28'%20text-anchor%3D'middle'%20fill%3D'white'%20font-family%3D'Segoe%20UI'%3EQ%3C%2Ftext%3E%3C%2Fsvg%3E" alt=""><span class="wca-names"><span class="wca-name-row"><span class="wca-name" style="color: rgb(26, 188, 156);">Eli Brooks</span></span><span class="wca-handle">elib</span></span><span class="wca-reason wca-tone-allow" title="Allowed here for @Staff">Allowed here for @Staff</span></button><button type="button" class="wca-row" aria-expanded="false"><img class="wca-avatar" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%23e67e22'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-size%3D'28'%20text-anchor%3D'middle'%20fill%3D'white'%20font-family%3D'Segoe%20UI'%3EH%3C%2Ftext%3E%3C%2Fsvg%3E" alt=""><span class="wca-names"><span class="wca-name-row"><span class="wca-name" style="color: rgb(26, 188, 156);">LogBot the extremely long automated moderation assistant</span><span class="wca-tag">App</span></span><span class="wca-handle">logbot</span></span><span class="wca-reason wca-tone-allow" title="Allowed here for @Staff">Allowed here for @Staff</span></button><button type="button" class="wca-row" aria-expanded="false"><img class="wca-avatar" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%23ed4245'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-size%3D'28'%20text-anchor%3D'middle'%20fill%3D'white'%20font-family%3D'Segoe%20UI'%3ED%3C%2Ftext%3E%3C%2Fsvg%3E" alt=""><span class="wca-names"><span class="wca-name-row"><span class="wca-name" style="color: rgb(26, 188, 156);">Sam (on call)</span></span><span class="wca-handle">sampatel</span></span><span class="wca-reason wca-tone-allow" title="Allowed here for @Staff">Allowed here for @Staff</span></button><button type="button" class="wca-row" aria-expanded="false"><img class="wca-avatar" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%23faa61a'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-size%3D'28'%20text-anchor%3D'middle'%20fill%3D'white'%20font-family%3D'Segoe%20UI'%3EK%3C%2Ftext%3E%3C%2Fsvg%3E" alt=""><span class="wca-names"><span class="wca-name-row"><span class="wca-name">Kit Moreau</span></span><span class="wca-handle">kitm</span></span><span class="wca-reason wca-tone-allow" title="Allowed for them personally">Allowed for them personally</span></button></div></div></div><div class="mf"><button>Close</button></div></div></div>
+
+
+
+
+
+
+</body></html>

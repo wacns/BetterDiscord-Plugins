@@ -1,0 +1,21 @@
+/*
+ * WacnsLib theme tokens. Plugins use these instead of Discord's own variables, so a Discord rename only needs
+ * fixing here. Each falls back through Discord's old and new variable names, then a dark-theme value.
+ */
+:root {
+    --wlib-bg: var(--background-secondary, var(--background-base-lower, #2b2d31));
+    --wlib-bg-alt: var(--background-secondary-alt, var(--background-base-lowest, #232428));
+    --wlib-bg-floating: var(--background-floating, var(--background-surface-high, #111214));
+    --wlib-hover: var(--background-modifier-hover, rgba(78, 80, 88, 0.3));
+    --wlib-border: var(--background-modifier-accent, var(--border-subtle, rgba(78, 80, 88, 0.48)));
+    --wlib-text: var(--text-normal, var(--text-default, #dbdee1));
+    --wlib-muted: var(--text-muted, #949ba4);
+    --wlib-strong: var(--header-primary, var(--text-strong, #f2f3f5));
+    --wlib-positive: var(--status-positive, var(--green-360, #23a55a));
+    --wlib-danger: var(--status-danger, var(--red-400, #f23f43));
+    --wlib-warning: var(--status-warning, var(--yellow-300, #f0b232));
+    --wlib-accent: var(--brand-500, var(--brand-experiment, #5865f2));
+    --wlib-scrollbar: var(--scrollbar-auto-thumb, var(--scrollbar-thin-thumb, rgba(26, 27, 30, 0.9)));
+}
+
+.wlib-status p { color: var(--wlib-text); margin: 0 0 8px; }
