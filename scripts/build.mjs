@@ -1,5 +1,6 @@
 /**
- * Bundles src/ into the single BulkVoiceManager.plugin.js that BetterDiscord loads.
+ * Bundles src/ into the single .plugin.js file that BetterDiscord loads.
+ * Shared by WacnsLib and the plugins that use it; keep the copies in sync.
  *
  *   npm run build            build once
  *   npm run install-plugin   build once and copy into your BetterDiscord plugins folder
@@ -21,11 +22,14 @@ const watch = args.has("--watch");
 const install = watch || args.has("--install");
 
 // The meta header BetterDiscord reads. The version always comes from package.json.
-const { name, author, authorId, description, website, source } = pkg.betterdiscord;
-const meta = { name, description, version: pkg.version, author, authorId, website, source };
+// `wacnsLib` is the caret range of WacnsLib a plugin needs; it goes in the header (so WacnsLib can find its plugins)
+// and into the code as __WACNSLIB_RANGE__, so the two can't disagree.
+const { name, author, authorId, description, website, source, wacnsLib, fileName } = pkg.betterdiscord;
+const meta = { name, description, version: pkg.version, author, authorId, website, source, wacnsLib };
 const header = ["/**", ...Object.entries(meta).filter(([, v]) => v).map(([k, v]) => ` * @${k} ${v}`), " */", ""].join("\n");
 
-const outfile = path.join(root, `${name}.plugin.js`);
+const outfile = path.join(root, fileName ?? `${name}.plugin.js`);
+const entry = ["index.jsx", "index.js"].map(f => path.join(root, "src", f)).find(f => fs.existsSync(f));
 
 function pluginsFolder() {
     if (process.env.BD_PLUGINS_DIR) return process.env.BD_PLUGINS_DIR;
@@ -55,7 +59,7 @@ const report = {
 };
 
 const options = {
-    entryPoints: [path.join(root, "src", "index.js")],
+    entryPoints: [entry],
     outfile,
     bundle: true,
     format: "cjs",
@@ -66,6 +70,10 @@ const options = {
     sourcemap: false,
     legalComments: "none",
     loader: { ".css": "text" },
+    // JSX compiles to plain BdApi.React calls; React itself is Discord's copy, not bundled.
+    jsxFactory: "BdApi.React.createElement",
+    jsxFragment: "BdApi.React.Fragment",
+    define: { __WACNSLIB_RANGE__: JSON.stringify(wacnsLib ?? null) },
     banner: { js: header },
     // BetterDiscord expects module.exports to be the plugin class itself.
     footer: { js: "module.exports = module.exports.default;" },

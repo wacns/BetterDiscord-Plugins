@@ -1,5 +1,7 @@
 export const VOICE_CHANNEL_TYPES = new Set([2, 13]); // GUILD_VOICE, GUILD_STAGE_VOICE
 
+// Discord permission bits; the same values as WacnsLib's Permissions.FLAGS (checked by the tests).
+// Kept here because ACTIONS below is built before the library is available.
 export const MUTE_MEMBERS = 1n << 22n;
 export const DEAFEN_MEMBERS = 1n << 23n;
 export const MOVE_MEMBERS = 1n << 24n;
@@ -16,7 +18,7 @@ export const ACTIONS = {
 };
 
 export const DRAG_THRESHOLD = 4;
-export const MAX_RETRIES = 4;
+export const MAX_RETRIES = 4; // rate-limit retries per person (WacnsLib's Queue waits each one out)
 export const BAR_AVATARS = 3;
 
 export const DEFAULT_SETTINGS = {

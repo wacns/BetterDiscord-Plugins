@@ -3,6 +3,16 @@
  * Add the new version at the top when you release. Section types: added, improved, fixed, progress.
  */
 export default {
+    "1.3.0": [
+        {
+            title: "Changes",
+            type: "improved",
+            items: [
+                "Now uses WacnsLib, a small shared library plugin for wacns's plugins: install and enable it alongside BulkVoiceManager.",
+                "Behind the scenes: shared, tested code for settings, menus and running actions."
+            ]
+        }
+    ],
     "1.2.0": [
         {
             title: "Improved",

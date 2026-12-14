@@ -1,11 +1,12 @@
 /**
  * @name BulkVoiceManager
  * @description Select several people in a voice channel and move, mute, deafen or disconnect them all at once. Ctrl/Shift + click to select, then drag one of them to another channel or use the right-click menu.
- * @version 1.2.0
+ * @version 1.3.0
  * @author wacns
  * @authorId 734136730357071894
  * @website https://github.com/wacns/BulkVoiceManager
  * @source https://raw.githubusercontent.com/wacns/BulkVoiceManager/main/BulkVoiceManager.plugin.js
+ * @wacnsLib ^1.0.0
  */
 
 var __defProp = Object.defineProperty;
@@ -38,6 +39,16 @@ var styles_default = "/* ---------- people in the voice list ---------- */\n\n.b
 
 // src/changelog.js
 var changelog_default = {
+  "1.3.0": [
+    {
+      title: "Changes",
+      type: "improved",
+      items: [
+        "Now uses WacnsLib, a small shared library plugin for wacns's plugins: install and enable it alongside BulkVoiceManager.",
+        "Behind the scenes: shared, tested code for settings, menus and running actions."
+      ]
+    }
+  ],
   "1.2.0": [
     {
       title: "Improved",
@@ -171,11 +182,11 @@ var SelectionBar = class {
     }
   }
   renderAvatars(ids) {
-    const { UserStore, guildId } = this.plugin;
+    const { lib, guildId } = this.plugin;
     const wrap = this.element.querySelector(".bvm-avatars");
     wrap.textContent = "";
     for (const id of ids.slice(0, BAR_AVATARS)) {
-      const user = UserStore?.getUser?.(id);
+      const user = lib?.Discord.getUser(id);
       const url = user?.getAvatarURL?.(guildId, 32);
       if (url) {
         const img = document.createElement("img");
@@ -206,9 +217,9 @@ var SelectionBar = class {
     const actions = el.querySelector(".bvm-actions");
     const close = el.querySelector(".bvm-close");
     if (move) {
-      const { total, done, failed, channelName, verb } = move;
+      const { total, done, failed, channelName, verb: verb2 } = move;
       this.renderAvatars([.../* @__PURE__ */ new Set([...movingUsers, ...selectedUsers])]);
-      title.textContent = `${verb} ${done + failed} of ${total}`;
+      title.textContent = `${verb2} ${done + failed} of ${total}`;
       hint.textContent = channelName ? `to ${channelName}` : "";
       hint.style.display = channelName ? "" : "none";
       progress.style.display = "";
@@ -245,217 +256,364 @@ var SelectionBar = class {
 };
 
 // src/settingsPanel.js
-function buildSettingsPanel(plugin) {
-  const s = plugin.settings;
+function buildSettingsSchema(s) {
   const mod = MODIFIER_LABELS[s.selectKey];
-  return BdApi.UI.buildSettingsPanel({
-    settings: [
-      {
-        type: "category",
-        id: "selecting",
-        name: "Selecting",
-        collapsible: true,
-        shown: true,
-        settings: [
-          {
-            type: "dropdown",
-            id: "selectKey",
-            name: "Select key",
-            note: "Hold this key and click people to select them, or drag to draw a selection box.",
-            value: s.selectKey,
-            options: [
-              { label: "Ctrl or Shift", value: "ctrlShift" },
-              { label: "Ctrl only", value: "ctrl" },
-              { label: "Shift only", value: "shift" },
-              { label: "Alt only", value: "alt" }
-            ]
-          },
-          {
-            type: "switch",
-            id: "channelClickSelectsAll",
-            name: "Click a channel to select everyone in it",
-            note: `${mod} + click a voice channel's name selects all of its members.`,
-            value: s.channelClickSelectsAll
-          },
-          {
-            type: "switch",
-            id: "escClears",
-            name: "Esc clears the selection",
-            value: s.escClears
-          }
-        ]
-      },
-      {
-        type: "category",
-        id: "moving",
-        name: "Moving",
-        collapsible: true,
-        shown: true,
-        settings: [
-          {
-            type: "switch",
-            id: "dragMovesGroup",
-            name: "Drag one to move everyone",
-            note: "Dragging a selected person to another voice channel brings the rest of the selection with them.",
-            value: s.dragMovesGroup
-          },
-          {
-            type: "switch",
-            id: "keepSelection",
-            name: "Keep the selection after moving",
-            note: "Lets you move the same group again. Turn off to clear it once everyone has moved.",
-            value: s.keepSelection
-          },
-          {
-            type: "slider",
-            id: "actionDelay",
-            name: "Delay between people",
-            note: "People are handled one at a time. A longer gap is gentler on Discord's rate limits; rate-limit replies are waited out automatically.",
-            value: s.actionDelay,
-            min: 100,
-            max: 1e3,
-            step: 50,
-            units: "ms",
-            markers: [100, 250, 500, 750, 1e3]
-          },
-          {
-            type: "dropdown",
-            id: "confirmAbove",
-            name: "Ask before moving a large group",
-            note: "Shows a confirmation first when the move is bigger than this.",
-            value: s.confirmAbove,
-            options: [
-              { label: "Never ask", value: 0 },
-              { label: "More than 5 people", value: 5 },
-              { label: "More than 10 people", value: 10 },
-              { label: "More than 25 people", value: 25 }
-            ]
-          },
-          {
-            type: "switch",
-            id: "confirmDisconnect",
-            name: "Ask before disconnecting",
-            note: "Confirm before kicking people out of voice. Recommended.",
-            value: s.confirmDisconnect
-          }
-        ]
-      },
-      {
-        type: "category",
-        id: "appearance",
-        name: "Appearance",
-        collapsible: true,
-        shown: true,
-        settings: [
-          {
-            type: "color",
-            id: "accentColor",
-            name: "Highlight color",
-            note: "Used for selected people, the selection box and the progress bar.",
-            value: s.accentColor,
-            defaultColor: DEFAULT_SETTINGS.accentColor
-          },
-          {
-            type: "switch",
-            id: "showBar",
-            name: "Show the selection bar",
-            note: "Floating bar above your user panel with who's selected, quick actions and progress.",
-            value: s.showBar
-          },
-          {
-            type: "switch",
-            id: "showToasts",
-            name: "Show a message when an action finishes",
-            value: s.showToasts
-          }
-        ]
-      },
-      {
-        type: "button",
-        id: "whatsNew",
-        name: "What's new",
-        note: `See what changed in version ${plugin.meta.version}.`,
-        children: "Show changelog",
-        onClick: () => plugin.showChangelog()
-      }
-    ],
-    onChange: (category, id, value) => {
-      if (!(id in DEFAULT_SETTINGS)) return;
-      if (typeof DEFAULT_SETTINGS[id] === "number") value = Number(value);
-      plugin.settings[id] = value;
-      plugin.saveSettings();
-      if (id === "accentColor") plugin.applyAccent();
-      if (id === "showBar" || id === "selectKey" || id === "dragMovesGroup" || id === "escClears") plugin.updateBar();
+  return [
+    {
+      type: "category",
+      id: "selecting",
+      name: "Selecting",
+      collapsible: true,
+      shown: true,
+      settings: [
+        {
+          type: "dropdown",
+          id: "selectKey",
+          name: "Select key",
+          note: "Hold this key and click people to select them, or drag to draw a selection box.",
+          value: s.selectKey,
+          options: [
+            { label: "Ctrl or Shift", value: "ctrlShift" },
+            { label: "Ctrl only", value: "ctrl" },
+            { label: "Shift only", value: "shift" },
+            { label: "Alt only", value: "alt" }
+          ]
+        },
+        {
+          type: "switch",
+          id: "channelClickSelectsAll",
+          name: "Click a channel to select everyone in it",
+          note: `${mod} + click a voice channel's name selects all of its members.`,
+          value: s.channelClickSelectsAll
+        },
+        {
+          type: "switch",
+          id: "escClears",
+          name: "Esc clears the selection",
+          value: s.escClears
+        }
+      ]
+    },
+    {
+      type: "category",
+      id: "moving",
+      name: "Moving",
+      collapsible: true,
+      shown: true,
+      settings: [
+        {
+          type: "switch",
+          id: "dragMovesGroup",
+          name: "Drag one to move everyone",
+          note: "Dragging a selected person to another voice channel brings the rest of the selection with them.",
+          value: s.dragMovesGroup
+        },
+        {
+          type: "switch",
+          id: "keepSelection",
+          name: "Keep the selection after moving",
+          note: "Lets you move the same group again. Turn off to clear it once everyone has moved.",
+          value: s.keepSelection
+        },
+        {
+          type: "slider",
+          id: "actionDelay",
+          name: "Delay between people",
+          note: "People are handled one at a time. A longer gap is gentler on Discord's rate limits; rate-limit replies are waited out automatically.",
+          value: s.actionDelay,
+          min: 100,
+          max: 1e3,
+          step: 50,
+          units: "ms",
+          markers: [100, 250, 500, 750, 1e3]
+        },
+        {
+          type: "dropdown",
+          id: "confirmAbove",
+          name: "Ask before moving a large group",
+          note: "Shows a confirmation first when the move is bigger than this.",
+          value: s.confirmAbove,
+          options: [
+            { label: "Never ask", value: 0 },
+            { label: "More than 5 people", value: 5 },
+            { label: "More than 10 people", value: 10 },
+            { label: "More than 25 people", value: 25 }
+          ]
+        },
+        {
+          type: "switch",
+          id: "confirmDisconnect",
+          name: "Ask before disconnecting",
+          note: "Confirm before kicking people out of voice. Recommended.",
+          value: s.confirmDisconnect
+        }
+      ]
+    },
+    {
+      type: "category",
+      id: "appearance",
+      name: "Appearance",
+      collapsible: true,
+      shown: true,
+      settings: [
+        {
+          type: "color",
+          id: "accentColor",
+          name: "Highlight color",
+          note: "Used for selected people, the selection box and the progress bar.",
+          value: s.accentColor,
+          defaultColor: DEFAULT_SETTINGS.accentColor
+        },
+        {
+          type: "switch",
+          id: "showBar",
+          name: "Show the selection bar",
+          note: "Floating bar above your user panel with who's selected, quick actions and progress.",
+          value: s.showBar
+        },
+        {
+          type: "switch",
+          id: "showToasts",
+          name: "Show a message when an action finishes",
+          value: s.showToasts
+        }
+      ]
     }
-  });
+  ];
 }
 
-// src/utils.js
-var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-function compareVersions(a, b) {
-  const pa = String(a).split(".").map(Number);
-  const pb = String(b).split(".").map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const diff = (pa[i] || 0) - (pb[i] || 0);
-    if (diff) return diff;
-  }
-  return 0;
+// src/vendor/LibGate.js
+var LIB = "WacnsLib";
+var LIB_URL = "https://github.com/wacns/WacnsLib";
+var WAIT_MS = 5e3;
+var NOTICE_TEXT = {
+  "missing": (names) => `${names} ${verb(names)} the WacnsLib library plugin. Download it, put it in your plugins folder and enable it.`,
+  "disabled": (names) => `WacnsLib is turned off, so ${names} can't run.`,
+  "not-started": (names) => `WacnsLib is on but didn't start, so ${names} can't run. Check WacnsLib in Settings → Plugins for an error.`,
+  "too-old": (names, r) => `${names} ${verb(names)} WacnsLib ${r.need.replace("^", "")} or newer, but you have ${r.have}. Update WacnsLib in Settings → Plugins.`,
+  "plugin-too-old": (names, r) => `${names} ${names.includes(",") ? "are" : "is"} older than your WacnsLib ${r.have}. Update ${names}.`,
+  "start-failed": (names) => `${names} couldn't start. See the console for details, or try updating ${names}.`,
+  "other": (names, r) => `${names} couldn't connect to WacnsLib (${r.reason}). See the console for details.`
+};
+function verb(names) {
+  return names.includes(",") ? "need" : "needs";
 }
-var userIdCache = /* @__PURE__ */ new WeakMap();
-function getUserIdFromElement(element) {
-  if (userIdCache.has(element)) return userIdCache.get(element);
-  let fiber = BdApi.ReactUtils.getInternalInstance(element);
-  let id = null;
-  for (let i = 0; fiber && i < 40; i++, fiber = fiber.return) {
-    const props = fiber.memoizedProps;
-    if (props?.user?.id) {
-      id = props.user.id;
-      break;
+function noticeKey(result) {
+  const reason = NOTICE_TEXT[result.reason] ? result.reason : "other";
+  if (reason === "too-old") return `${reason}:${result.need}`;
+  return reason === "other" ? `other:${result.reason}` : reason;
+}
+function buttonsFor(result) {
+  if (result.reason === "missing") return [{ label: "Get WacnsLib", onClick: () => window.open(LIB_URL, "_blank") }];
+  if (result.reason === "disabled") return [{ label: "Enable WacnsLib", onClick: () => BdApi.Plugins.enable(LIB) }];
+  return [];
+}
+var notice = {
+  find(key) {
+    return document.querySelector(`[data-wacnslib-notice="${CSS.escape(key)}"]`);
+  },
+  add(result, name) {
+    const key = noticeKey(result);
+    const existing = this.find(key);
+    if (existing) {
+      const names = JSON.parse(existing.dataset.names || "[]");
+      if (!names.includes(name)) names.push(name);
+      this.render(existing, names, result);
+      return;
     }
-    if (typeof props?.userId === "string") {
-      id = props.userId;
-      break;
+    const el = document.createElement("span");
+    el.dataset.wacnslibNotice = key;
+    this.render(el, [name], result);
+    try {
+      const close = BdApi.UI.showNotice(el, { type: result.reason === "missing" || result.reason === "disabled" ? "warning" : "error", buttons: buttonsFor(result) });
+      el.wacnslibClose = typeof close === "function" ? close : null;
+    } catch (e) {
+      BdApi.Logger.error(name, NOTICE_TEXT[result.reason]?.(name, result) ?? result.reason, e);
+    }
+  },
+  render(el, names, result) {
+    el.dataset.names = JSON.stringify(names);
+    el.dataset.result = JSON.stringify({ reason: result.reason, have: result.have, need: result.need });
+    const text = NOTICE_TEXT[result.reason] ?? NOTICE_TEXT.other;
+    el.textContent = text(names.join(", "), result);
+  },
+  remove(name) {
+    for (const el of document.querySelectorAll("[data-wacnslib-notice]")) {
+      const names = JSON.parse(el.dataset.names || "[]").filter((n) => n !== name);
+      if (names.length === 0) {
+        try {
+          el.wacnslibClose?.();
+        } catch {
+        }
+        el.remove();
+        continue;
+      }
+      this.render(el, names, JSON.parse(el.dataset.result || "{}"));
     }
   }
-  if (id) userIdCache.set(element, id);
-  return id;
-}
-function getChannelIdFromRow(row) {
-  return row?.getAttribute("data-list-item-id")?.replace("channels___", "") || null;
-}
+};
+var LibGate = class {
+  /**
+   * @param {object} plugin  the plugin instance: needs meta, onReady(api); may have onTeardown()
+   * @param {string} range   caret range of WacnsLib versions it works with, e.g. "^1.0.0"
+   */
+  constructor(plugin, range) {
+    this.plugin = plugin;
+    this.range = range;
+    this.api = null;
+    this.state = "idle";
+    this.problem = null;
+    this.timer = null;
+  }
+  get name() {
+    return this.plugin.meta?.name ?? "Plugin";
+  }
+  start() {
+    this.state = "waiting";
+    this.problem = null;
+    if (!this.tryAcquire()) this.arm();
+  }
+  /** WacnsLib calls this (through the plugin) when it starts. */
+  onLibraryReady(lib) {
+    if (this.state === "waiting" || this.state === "blocked") this.tryAcquire(lib);
+  }
+  stop() {
+    clearTimeout(this.timer);
+    notice.remove(this.name);
+    if (this.state === "ready") this.teardown();
+    this.api = null;
+    this.problem = null;
+    this.state = "idle";
+  }
+  /** After a while without the library, say why instead of waiting silently. */
+  arm() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      if (this.state === "waiting") this.block(this.classify());
+    }, WAIT_MS);
+  }
+  classify() {
+    const lib = BdApi.Plugins.get(LIB);
+    if (!lib) return { ok: false, reason: "missing" };
+    if (!BdApi.Plugins.isEnabled(LIB)) return { ok: false, reason: "disabled" };
+    return { ok: false, reason: "not-started" };
+  }
+  tryAcquire(lib = BdApi.Plugins.get(LIB)?.instance) {
+    if (typeof lib?.request !== "function") return false;
+    let result;
+    try {
+      result = lib.request(this.plugin.meta, this.range, { onLost: () => this.lost() });
+    } catch (e) {
+      result = { ok: false, reason: "request-failed", have: String(lib.version), need: this.range };
+      BdApi.Logger.error(this.name, "Asking WacnsLib for its API failed", e);
+    }
+    if (result?.reason === "stopped") return false;
+    if (!result?.ok) {
+      this.block(result ?? { ok: false, reason: "request-failed" });
+      return true;
+    }
+    clearTimeout(this.timer);
+    notice.remove(this.name);
+    this.problem = null;
+    this.api = result.api;
+    this.state = "ready";
+    try {
+      this.plugin.onReady(this.api);
+    } catch (e) {
+      BdApi.Logger.error(this.name, "Starting failed", e);
+      BdApi.UI.showToast(`${this.name} couldn't start. See the console for details.`, { type: "error" });
+      this.teardown();
+      this.state = "blocked";
+      this.problem = { ok: false, reason: "start-failed" };
+    }
+    return true;
+  }
+  block(result) {
+    notice.remove(this.name);
+    this.state = "blocked";
+    this.problem = result;
+    notice.add(result, this.name);
+  }
+  /** The library is stopping (disabled, reloaded or updated). Drop everything and wait for it to come back. */
+  lost() {
+    if (this.state !== "ready") return;
+    try {
+      this.plugin.onTeardown?.();
+    } catch (e) {
+      BdApi.Logger.error(this.name, "Stopping failed", e);
+    }
+    this.api = null;
+    this.state = "waiting";
+    this.arm();
+  }
+  teardown() {
+    try {
+      this.plugin.onTeardown?.();
+    } catch (e) {
+      BdApi.Logger.error(this.name, "Stopping failed", e);
+    }
+    try {
+      this.api?.release();
+    } catch (e) {
+      BdApi.Logger.error(this.name, "Releasing WacnsLib failed", e);
+    }
+    this.api = null;
+  }
+  /** A settings panel that explains the problem, for while the plugin can't run. */
+  panel() {
+    const { React } = BdApi;
+    const result = this.problem ?? this.classify();
+    const text = (NOTICE_TEXT[result.reason] ?? NOTICE_TEXT.other)(this.name, { have: "?", need: this.range, ...result });
+    const buttons = buttonsFor(result);
+    return React.createElement(
+      "div",
+      { style: { color: "var(--text-normal, #dbdee1)", lineHeight: 1.4 } },
+      React.createElement("p", { style: { marginTop: 0 } }, text),
+      buttons.map((b) => React.createElement("button", {
+        key: b.label,
+        type: "button",
+        onClick: b.onClick,
+        style: { background: "var(--brand-500, #5865f2)", color: "#fff", border: 0, borderRadius: 4, padding: "6px 14px", cursor: "pointer" }
+      }, b.label))
+    );
+  }
+};
 
 // src/index.js
 var BulkVoiceManager = class {
-  static getUserIdFromElement = getUserIdFromElement;
-  static getChannelIdFromRow = getChannelIdFromRow;
-  static compareVersions = compareVersions;
   constructor(meta) {
     this.meta = meta;
+    this.gate = new LibGate(this, "^1.0.0");
+    this.lib = null;
+    this.settings = null;
     this.selectedUsers = /* @__PURE__ */ new Set();
     this.movingUsers = /* @__PURE__ */ new Set();
     this.guildId = null;
     this.drag = null;
     this.groupDrag = null;
     this.move = null;
-    this.moveToken = 0;
+    this.job = null;
     this.suppressNextClick = false;
     this.suppressNextContextMenu = false;
-    this.cleanups = [];
   }
   /* ---------- lifecycle ---------- */
   start() {
-    const { Webpack } = BdApi;
-    this.VoiceStateStore = Webpack.getStore("VoiceStateStore");
-    this.ChannelStore = Webpack.getStore("ChannelStore");
-    this.PermissionStore = Webpack.getStore("PermissionStore");
-    this.SelectedGuildStore = Webpack.getStore("SelectedGuildStore");
-    this.UserStore = Webpack.getStore("UserStore");
-    this.GuildChannelStore = Webpack.getStore("GuildChannelStore");
-    this.setChannelModule = Webpack.getModule((m) => typeof m?.setChannel === "function" && typeof m?.setServerMute === "function") ?? Webpack.getByKeys("setChannel", "setServerDeaf");
-    this.HTTP = Webpack.getModule((m) => ["get", "post", "put", "patch", "del"].every((k) => typeof m?.[k] === "function"), { searchExports: true });
-    this.loadSettings();
-    this.showChangelogIfUpdated();
-    BdApi.DOM.addStyle(this.meta.name, styles_default);
+    this.gate.start();
+  }
+  stop() {
+    this.gate.stop();
+  }
+  /** WacnsLib calls this when it starts after this plugin did. */
+  onLibraryReady(lib) {
+    this.gate.onLibraryReady(lib);
+  }
+  /** Everything set up through `api` (listeners, menu patch, styles, running actions) is undone by api.release(). */
+  onReady(api) {
+    this.lib = api;
+    this.settings = api.Settings.load(DEFAULT_SETTINGS);
+    api.Notify.setEnabled(() => !!this.settings?.showToasts);
+    api.Changelog.showIfUpdated(changelog_default);
+    api.bd.DOM.addStyle(styles_default);
     this.applyAccent();
     this.box = document.createElement("div");
     this.box.className = "bvm-box";
@@ -470,53 +628,52 @@ var BulkVoiceManager = class {
     this.listen("contextmenu", this.onContextMenu);
     this.listen("dragend", this.onDragEnd);
     this.listen("keydown", this.onKeyDown);
-    this.onVoiceStateChange = this.onVoiceStateChange.bind(this);
-    this.VoiceStateStore?.addChangeListener?.(this.onVoiceStateChange);
-    this.cleanups.push(() => this.VoiceStateStore?.removeChangeListener?.(this.onVoiceStateChange));
-    this.cleanups.push(BdApi.ContextMenu.patch("channel-context", this.channelMenuPatch.bind(this)));
-    let pending = false;
+    api.disposer.storeListener(this.store("VoiceStateStore"), () => this.onVoiceStateChange());
+    api.ContextMenu.patchChannel((channel) => this.channelMenuItems(channel), { separator: true });
     this.observer = new MutationObserver(() => {
-      if (pending) return;
-      pending = true;
-      requestAnimationFrame(() => {
-        pending = false;
+      if (this.pendingFrame) return;
+      this.pendingFrame = requestAnimationFrame(() => {
+        this.pendingFrame = null;
         this.refreshHighlights();
       });
     });
     this.updateObserver();
-    const onResize = () => this.bar?.position();
-    window.addEventListener("resize", onResize);
-    this.cleanups.push(() => window.removeEventListener("resize", onResize));
-    if (!this.setChannelModule?.setChannel && !this.HTTP?.patch) {
+    api.disposer.listen(window, "resize", () => this.bar?.position());
+    if (!api.Discord.VoiceActions()?.setChannel && !api.Discord.RestAPI()?.patch) {
       this.toast(`${this.meta.name} couldn't find Discord's move function; moving won't work.`, "error", true);
     }
   }
-  stop() {
-    this.moveToken++;
-    for (const fn of this.cleanups.splice(0)) {
-      try {
-        fn();
-      } catch (e) {
-      }
-    }
+  /**
+   * Drops everything plugin-local: the bar, the selection box, the observer, highlight classes and state.
+   * Runs before api.release() (plugin stopping) or after the library stopped; also safe if onReady only partly ran.
+   */
+  onTeardown() {
+    this.job?.cancel();
+    this.job = null;
+    this.move = null;
     this.observer?.disconnect();
     this.observer = null;
     this.observedList = null;
+    if (this.pendingFrame) cancelAnimationFrame(this.pendingFrame);
+    this.pendingFrame = null;
     this.box?.remove();
     this.box = null;
     this.bar?.destroy();
     this.bar = null;
-    BdApi.DOM.removeStyle(this.meta.name);
-    BdApi.DOM.removeStyle(`${this.meta.name}-accent`);
     this.selectedUsers.clear();
     this.movingUsers.clear();
     document.querySelectorAll(".bvm-selected, .bvm-candidate, .bvm-moving, .bvm-removing").forEach((el) => el.classList.remove("bvm-selected", "bvm-candidate", "bvm-moving", "bvm-removing"));
+    this.guildId = null;
     this.drag = null;
     this.groupDrag = null;
-    this.move = null;
+    this.suppressNextClick = false;
+    this.suppressNextContextMenu = false;
+    this.settings = null;
+    this.lib = null;
   }
   /** Called by BetterDiscord whenever you navigate; the channel list may have been replaced. */
   onSwitch() {
+    if (!this.lib) return;
     this.updateObserver();
     if (this.selectedUsers.size) this.updateBar();
   }
@@ -530,49 +687,34 @@ var BulkVoiceManager = class {
     this.observedList = list;
     if (list) this.observer.observe(list, { childList: true, subtree: true });
   }
-  /* ---------- settings & changelog ---------- */
-  loadSettings() {
-    const saved = BdApi.Data.load(this.meta.name, "settings") ?? {};
-    this.settings = {};
-    for (const key of Object.keys(DEFAULT_SETTINGS)) {
-      this.settings[key] = typeof saved[key] === typeof DEFAULT_SETTINGS[key] ? saved[key] : DEFAULT_SETTINGS[key];
-    }
-  }
-  saveSettings() {
-    BdApi.Data.save(this.meta.name, "settings", this.settings);
-  }
+  /* ---------- settings ---------- */
   getSettingsPanel() {
-    return buildSettingsPanel(this);
+    if (!this.lib) return this.gate.panel();
+    const updateBar = () => this.updateBar();
+    return this.lib.Settings.panel(this.settings, buildSettingsSchema(this.settings), {
+      changelog: changelog_default,
+      onChange: {
+        accentColor: () => this.applyAccent(),
+        showBar: updateBar,
+        selectKey: updateBar,
+        dragMovesGroup: updateBar,
+        escClears: updateBar
+      }
+    });
   }
   applyAccent() {
-    BdApi.DOM.removeStyle(`${this.meta.name}-accent`);
-    BdApi.DOM.addStyle(`${this.meta.name}-accent`, `:root { --bvm-accent: ${this.settings.accentColor}; }`);
-  }
-  /** Shows what changed since `sinceVersion` (exclusive); without it, just the current version. */
-  showChangelog(sinceVersion = null) {
-    const versions = Object.keys(changelog_default).filter((v) => compareVersions(v, this.meta.version) <= 0).filter((v) => sinceVersion ? compareVersions(v, sinceVersion) > 0 : v === this.meta.version).sort((a, b) => compareVersions(b, a));
-    if (versions.length === 0) return false;
-    const changes = versions.flatMap((v) => changelog_default[v].map((section) => ({
-      ...section,
-      title: versions.length > 1 ? `${section.title} (v${v})` : section.title
-    })));
-    BdApi.UI.showChangelogModal({ title: this.meta.name, subtitle: `Version ${this.meta.version}`, changes });
-    return true;
-  }
-  showChangelogIfUpdated() {
-    const lastVersion = BdApi.Data.load(this.meta.name, "version");
-    BdApi.Data.save(this.meta.name, "version", this.meta.version);
-    if (!lastVersion || compareVersions(lastVersion, this.meta.version) >= 0) return;
-    this.showChangelog(lastVersion);
+    this.lib?.Theme.setVar("--bvm-accent", this.settings.accentColor);
   }
   /* ---------- helpers ---------- */
   listen(event, handler) {
-    const bound = handler.bind(this);
-    document.addEventListener(event, bound, true);
-    this.cleanups.push(() => document.removeEventListener(event, bound, true));
+    this.lib.disposer.listen(document, event, handler.bind(this), true);
   }
   toast(text, type = "info", force = false) {
-    if (force || this.settings.showToasts) BdApi.UI.showToast(text, { type });
+    this.lib?.Notify.toast(text, { type, force });
+  }
+  /** A Discord store, looked up (and cached) by the library. */
+  store(name) {
+    return this.lib?.Discord.store(name) ?? null;
   }
   updateBar() {
     this.bar?.update();
@@ -590,14 +732,18 @@ var BulkVoiceManager = class {
     }
   }
   isVoiceChannel(channelId) {
-    const channel = channelId && this.ChannelStore?.getChannel(channelId);
+    const channel = channelId && this.lib?.Discord.getChannel(channelId);
     return channel && VOICE_CHANNEL_TYPES.has(channel.type) ? channel : null;
   }
   voiceChannelOf(userId) {
-    return this.VoiceStateStore?.getVoiceStateForUser?.(userId)?.channelId ?? null;
+    return this.store("VoiceStateStore")?.getVoiceStateForUser?.(userId)?.channelId ?? null;
+  }
+  /** Ids of everyone in a voice channel. */
+  peopleIn(channelId) {
+    return Object.keys(this.store("VoiceStateStore")?.getVoiceStatesForChannel?.(channelId) ?? {});
   }
   currentGuildId() {
-    return this.SelectedGuildStore?.getGuildId?.() ?? null;
+    return this.lib?.Discord.currentGuildId() ?? null;
   }
   ensureGuild(guildId) {
     if (guildId && guildId !== this.guildId) {
@@ -611,9 +757,10 @@ var BulkVoiceManager = class {
     this.updateBar();
   }
   refreshHighlights() {
+    if (!this.lib) return;
     this.updateObserver();
     for (const el of document.querySelectorAll(VOICE_USER_SELECTOR)) {
-      const id = getUserIdFromElement(el);
+      const id = this.lib.DOM.userIdFrom(el);
       el.classList.toggle("bvm-selected", !!id && this.selectedUsers.has(id));
       el.classList.toggle("bvm-moving", !!id && this.movingUsers.has(id));
     }
@@ -622,13 +769,10 @@ var BulkVoiceManager = class {
     if (!(target instanceof Element) || !this.currentGuildId()) return false;
     return !!(target.closest(CHANNEL_LIST_SELECTOR) || target.closest(VOICE_USER_SELECTOR) || target.closest(CHANNEL_ROW_SELECTOR));
   }
+  /** Outside a server there is nothing to check; if Discord can't tell, assume you can't. */
   can(perm, channel) {
     if (!channel?.guild_id) return true;
-    try {
-      return this.PermissionStore.can(perm, channel);
-    } catch (e) {
-      return false;
-    }
+    return this.lib?.Permissions.selfCan(perm, channel) === true;
   }
   canMoveInChannel(channel) {
     return this.can(MOVE_MEMBERS, channel);
@@ -636,7 +780,7 @@ var BulkVoiceManager = class {
   /* ---------- selecting ---------- */
   onKeyDown(e) {
     if (e.key !== "Escape" || !this.settings.escClears || this.selectedUsers.size === 0) return;
-    if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+    if (this.lib.DOM.isOverlayOpen()) return;
     this.clearSelection();
   }
   onMouseDown(e) {
@@ -684,7 +828,7 @@ var BulkVoiceManager = class {
     if (drag.dragging) {
       for (const el of document.querySelectorAll(".bvm-candidate")) {
         el.classList.remove("bvm-candidate", "bvm-removing");
-        const id = getUserIdFromElement(el);
+        const id = this.lib.DOM.userIdFrom(el);
         if (!id) continue;
         if (drag.add) this.selectedUsers.add(id);
         else this.selectedUsers.delete(id);
@@ -709,16 +853,16 @@ var BulkVoiceManager = class {
   handleSelectClick(target) {
     const userEl = target.closest(VOICE_USER_SELECTOR);
     if (userEl) {
-      const id = getUserIdFromElement(userEl);
+      const id = this.lib.DOM.userIdFrom(userEl);
       if (!id) return false;
       if (this.selectedUsers.has(id)) this.selectedUsers.delete(id);
       else this.selectedUsers.add(id);
       return true;
     }
     if (!this.settings.channelClickSelectsAll) return false;
-    const channelId = getChannelIdFromRow(target.closest(CHANNEL_ROW_SELECTOR));
+    const channelId = this.lib.DOM.channelIdFrom(target.closest(CHANNEL_ROW_SELECTOR));
     if (!this.isVoiceChannel(channelId)) return false;
-    const ids = Object.keys(this.VoiceStateStore?.getVoiceStatesForChannel(channelId) ?? {});
+    const ids = this.peopleIn(channelId);
     if (ids.length === 0) return true;
     const allSelected = ids.every((id) => this.selectedUsers.has(id));
     for (const id of ids) {
@@ -744,7 +888,7 @@ var BulkVoiceManager = class {
     this.groupDrag = null;
     if (!this.settings.dragMovesGroup || e.button !== 0 || this.selectedUsers.size < 2 || !(e.target instanceof Element)) return;
     const userEl = e.target.closest(VOICE_USER_SELECTOR);
-    const userId = userEl && getUserIdFromElement(userEl);
+    const userId = userEl && this.lib.DOM.userIdFrom(userEl);
     if (!userId || !this.selectedUsers.has(userId)) return;
     this.groupDrag = {
       userId,
@@ -787,9 +931,9 @@ var BulkVoiceManager = class {
     this.requestMove(channel, group.userId);
   }
   /* ---------- right-click menu ---------- */
-  channelMenuPatch(tree, props) {
-    const channel = props?.channel;
-    if (!channel || !VOICE_CHANNEL_TYPES.has(channel.type)) return;
+  /** Items for a channel's right-click menu (the library adds them after a separator), or null for none. */
+  channelMenuItems(channel) {
+    if (!VOICE_CHANNEL_TYPES.has(channel.type)) return null;
     const items = [];
     const busy = !!this.move;
     const selected = channel.guild_id === this.guildId ? [...this.selectedUsers] : [];
@@ -813,7 +957,7 @@ var BulkVoiceManager = class {
         label: "Move to",
         disabled: busy,
         items: targets.map(({ target }) => {
-          const occupants = Object.keys(this.VoiceStateStore?.getVoiceStatesForChannel(target.id) ?? {}).length;
+          const occupants = this.peopleIn(target.id).length;
           return {
             id: `bvm-${prefix}-moveto-${target.id}`,
             label: occupants ? `${target.name}  (${occupants})` : target.name,
@@ -839,8 +983,8 @@ var BulkVoiceManager = class {
       const sub = [moveToItem(selected, "selected", channel.id), ...actionItems(selected, "selected", "selected")].filter(Boolean);
       if (sub.length) items.push({ type: "submenu", id: "bvm-selected", label: `Selected (${selected.length})`, items: sub });
     }
-    const me = this.UserStore?.getCurrentUser?.()?.id;
-    const inChannel = Object.keys(this.VoiceStateStore?.getVoiceStatesForChannel(channel.id) ?? {}).filter((id) => id !== me);
+    const me = this.lib.Discord.currentUser()?.id;
+    const inChannel = this.peopleIn(channel.id).filter((id) => id !== me);
     if (inChannel.length) {
       const sub = [moveToItem(inChannel, "channel", channel.id), ...actionItems(inChannel, channel.name, "channel")].filter(Boolean);
       if (sub.length) items.push({ type: "submenu", id: "bvm-channel", label: `Everyone here (${inChannel.length})`, items: sub });
@@ -852,11 +996,7 @@ var BulkVoiceManager = class {
         action: () => this.clearSelection()
       });
     }
-    if (items.length === 0) return;
-    const built = [{ type: "separator" }, ...items].map((item) => BdApi.ContextMenu.buildItem(item));
-    const children = tree?.props?.children;
-    if (Array.isArray(children)) children.push(...built);
-    else if (tree?.props) tree.props.children = [children, ...built];
+    return items.length ? items : null;
   }
   /* ---------- planning actions ---------- */
   /** People (the selection by default) who are in voice and not already in the destination. */
@@ -869,12 +1009,7 @@ var BulkVoiceManager = class {
   }
   /** The server's voice channels in sidebar order. */
   voiceChannelsFor(guildId) {
-    const vocal = this.GuildChannelStore?.getChannels?.(guildId)?.VOCAL;
-    if (Array.isArray(vocal)) {
-      return vocal.map((entry) => entry.channel ?? entry).filter((c) => c && VOICE_CHANNEL_TYPES.has(c.type));
-    }
-    const all = this.ChannelStore?.getMutableGuildChannelsForGuild?.(guildId) ?? {};
-    return Object.values(all).filter((c) => VOICE_CHANNEL_TYPES.has(c.type)).sort((a, b) => a.position - b.position);
+    return this.lib?.Discord.guildChannels(guildId, { types: [...VOICE_CHANNEL_TYPES] }) ?? [];
   }
   requestMove(channel, alreadyMovedId = null, ids = [...this.selectedUsers]) {
     if (this.move) return;
@@ -882,10 +1017,14 @@ var BulkVoiceManager = class {
     if (count === 0) return;
     const limit = Number(this.settings.confirmAbove) || 0;
     if (limit > 0 && count > limit) {
-      BdApi.UI.showConfirmationModal("Move a large group?", `Move ${count} people to ${channel.name}?`, {
+      const api = this.lib;
+      api.Modals.confirm({
+        title: "Move a large group?",
+        body: `Move ${count} people to ${channel.name}?`,
         confirmText: `Move ${count}`,
-        cancelText: "Cancel",
-        onConfirm: () => this.moveUsers(ids, channel, alreadyMovedId)
+        cancelText: "Cancel"
+      }).then((ok) => {
+        if (ok && this.lib === api) this.moveUsers(ids, channel, alreadyMovedId);
       });
       return;
     }
@@ -906,7 +1045,7 @@ var BulkVoiceManager = class {
     });
     if (eligible.length === 0) return null;
     if (!action.field) return { kind, users: eligible, value: null, words: action.on };
-    const isOn = (id) => !!this.VoiceStateStore?.getVoiceStateForUser?.(id)?.[action.field];
+    const isOn = (id) => !!this.store("VoiceStateStore")?.getVoiceStateForUser?.(id)?.[action.field];
     if (typeof forced === "boolean") {
       const users = eligible.filter((id) => isOn(id) !== forced);
       return users.length ? { kind, users, value: forced, words: forced ? action.on : action.off } : null;
@@ -918,29 +1057,34 @@ var BulkVoiceManager = class {
     if (this.move) return;
     const plan = this.planAction(kind, ids, forced);
     if (!plan) {
-      const verb = (forced === false ? ACTIONS[kind].off : ACTIONS[kind].on)[0].toLowerCase();
-      this.toast(`Nobody there to ${verb}`, "warning", true);
+      const verb2 = (forced === false ? ACTIONS[kind].off : ACTIONS[kind].on)[0].toLowerCase();
+      this.toast(`Nobody there to ${verb2}`, "warning", true);
       return;
     }
-    const guildId = this.ChannelStore.getChannel(this.voiceChannelOf(plan.users[0]))?.guild_id;
+    const guildId = this.lib.Discord.getChannel(this.voiceChannelOf(plan.users[0]))?.guild_id;
     const run = () => this.runBatch({ guildId, users: plan.users, kind, value: plan.value, words: plan.words });
     if (kind !== "disconnect" || !this.settings.confirmDisconnect) return run();
     const n = plan.users.length;
     const who = source === "selected" ? `${n} selected ${n === 1 ? "person" : "people"}` : `everyone in ${source} (${n})`;
-    BdApi.UI.showConfirmationModal("Disconnect from voice?", `This will disconnect ${who} from voice.`, {
+    const api = this.lib;
+    api.Modals.confirm({
+      title: "Disconnect from voice?",
+      body: `This will disconnect ${who} from voice.`,
       confirmText: "Disconnect",
       cancelText: "Cancel",
-      danger: true,
-      onConfirm: run
+      danger: true
+    }).then((ok) => {
+      if (ok && this.lib === api) run();
     });
   }
   /* ---------- running actions ---------- */
   /** Applies one action to one person through Discord's own action creators (REST as fallback). */
   async applyAction(guildId, userId, kind, value) {
-    const m = this.setChannelModule;
+    const m = this.lib.Discord.VoiceActions();
     const viaHttp = (body) => {
-      if (!this.HTTP?.patch) throw new Error(`No method available to ${kind}`);
-      return this.HTTP.patch({ url: `/guilds/${guildId}/members/${userId}`, body });
+      const http = this.lib.Discord.RestAPI();
+      if (!http?.patch) throw new Error(`No method available to ${kind}`);
+      return http.patch({ url: `/guilds/${guildId}/members/${userId}`, body });
     };
     switch (kind) {
       case "move":
@@ -954,27 +1098,8 @@ var BulkVoiceManager = class {
     }
     throw new Error(`Unknown action ${kind}`);
   }
-  async applyWithRetry(guildId, userId, kind, value, token) {
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      if (token !== this.moveToken) return false;
-      try {
-        await this.applyAction(guildId, userId, kind, value);
-        return true;
-      } catch (err) {
-        const status = err?.status ?? err?.statusCode;
-        if (status === 429 && attempt < MAX_RETRIES) {
-          const retryAfter = Number(err?.body?.retry_after ?? err?.retryAfter ?? 1);
-          await sleep(Math.max(250, retryAfter * 1e3) + 50);
-          continue;
-        }
-        BdApi.Logger.error(this.meta.name, `${kind} failed for ${userId}`, err);
-        return false;
-      }
-    }
-    return false;
-  }
   cancelMove() {
-    this.moveToken++;
+    this.job?.cancel();
   }
   async moveSelectedUsers(channel, alreadyMovedId = null) {
     return this.moveUsers([...this.selectedUsers], channel, alreadyMovedId);
@@ -991,43 +1116,55 @@ var BulkVoiceManager = class {
       alreadyMovedId
     });
   }
-  /** Runs one action over `users`, one person at a time, showing progress in the bar. */
+  /**
+   * Runs one action over `users`, one person at a time, showing progress in the bar.
+   * The library's queue keeps the gap between people and waits out rate limits (HTTP 429).
+   */
   async runBatch({ guildId, users, kind, value, words, channelName = null, alreadyMovedId = null }) {
     if (this.move || users.length === 0) return;
+    const api = this.lib;
     this.guildId = guildId;
-    const token = ++this.moveToken;
-    const queue = [...users];
-    this.move = { total: users.length, done: 0, failed: 0, channelName, verb: words[1] };
+    const move = { total: users.length, done: 0, failed: 0, channelName, verb: words[1] };
+    this.move = move;
     this.updateBar();
-    const gap = Math.max(100, Math.min(1e3, Number(this.settings.actionDelay) || DEFAULT_SETTINGS.actionDelay));
-    for (let i = 0; i < queue.length && token === this.moveToken; i++) {
-      const id = queue[i];
-      this.movingUsers.add(id);
-      this.refreshHighlights();
-      const ok = await this.applyWithRetry(guildId, id, kind, value, token);
-      this.movingUsers.delete(id);
-      if (ok) this.move.done++;
-      else this.move.failed++;
-      this.refreshHighlights();
-      this.updateBar();
-      if (i < queue.length - 1) await sleep(gap);
-    }
-    const { done, failed, total } = this.move;
-    const skipped = total - done - failed;
+    const job = api.Queue.run(users, async (userId) => {
+      await this.applyAction(guildId, userId, kind, value);
+      move.done++;
+      return true;
+    }, {
+      gap: this.settings.actionDelay,
+      retries: MAX_RETRIES,
+      describe: (userId) => `${userId} (${kind})`,
+      onProgress: ({ failed: failed2, current }) => {
+        if (this.move !== move) return;
+        move.failed = failed2;
+        this.movingUsers.clear();
+        if (current !== null) this.movingUsers.add(current);
+        this.refreshHighlights();
+        this.updateBar();
+      }
+    });
+    this.job = job;
+    const result = await job.done;
+    if (this.lib !== api || this.move !== move) return;
+    this.job = null;
+    const { done, total } = move;
+    const failed = result.failed;
+    const left = total - done - failed - result.skipped;
     this.move = null;
     this.movingUsers.clear();
     if (kind === "disconnect") {
       for (const id of users) {
         if (!this.voiceChannelOf(id)) this.selectedUsers.delete(id);
       }
-    } else if (kind === "move" && !this.settings.keepSelection && skipped === 0 && failed === 0) {
+    } else if (kind === "move" && !this.settings.keepSelection && left === 0 && failed === 0) {
       for (const id of users) this.selectedUsers.delete(id);
       if (alreadyMovedId) this.selectedUsers.delete(alreadyMovedId);
     }
     this.refreshHighlights();
     this.updateBar();
     const past = words[2];
-    if (skipped > 0) this.toast(`Stopped: ${past.toLowerCase()} ${done}, ${skipped} left`, "warning", true);
+    if (left > 0) this.toast(`Stopped: ${past.toLowerCase()} ${done}, ${left} left`, "warning", true);
     else if (failed > 0) this.toast(`${past} ${done} of ${total}; ${failed} failed (see console)`, "error", true);
     else if (kind === "move") this.toast(`Moved ${done + (alreadyMovedId ? 1 : 0)} to ${channelName}`, "success");
     else this.toast(`${past} ${done}`, "success");

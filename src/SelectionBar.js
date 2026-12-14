@@ -72,11 +72,11 @@ export default class SelectionBar {
     }
 
     renderAvatars(ids) {
-        const { UserStore, guildId } = this.plugin;
+        const { lib, guildId } = this.plugin;
         const wrap = this.element.querySelector(".bvm-avatars");
         wrap.textContent = "";
         for (const id of ids.slice(0, BAR_AVATARS)) {
-            const user = UserStore?.getUser?.(id);
+            const user = lib?.Discord.getUser(id);
             const url = user?.getAvatarURL?.(guildId, 32);
             if (url) {
                 const img = document.createElement("img");
