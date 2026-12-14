@@ -5,6 +5,7 @@
 | Plugin | What it does | Download |
 |---|---|---|
 | [WhoCanAccess](Plugins/WhoCanAccess) | Right-click a channel to see who can view it, or use any permission there, and exactly why | [`WhoCanAccess.plugin.js`](https://raw.githubusercontent.com/wacns/BetterDiscord-Plugins/main/Plugins/WhoCanAccess/WhoCanAccess.plugin.js) |
+| [UsableEmojisOnly](Plugins/UsableEmojisOnly) | Hides the emojis and stickers you can't use from the pickers | [`UsableEmojisOnly.plugin.js`](https://raw.githubusercontent.com/wacns/BetterDiscord-Plugins/main/Plugins/UsableEmojisOnly/UsableEmojisOnly.plugin.js) |
 | [BulkVoiceManager](Plugins/BulkVoiceManager) | Select several people in voice and move, mute, deafen or disconnect them all at once | [`BulkVoiceManager.plugin.js`](https://raw.githubusercontent.com/wacns/BetterDiscord-Plugins/main/Plugins/BulkVoiceManager/BulkVoiceManager.plugin.js) |
 | [WacnsLib](Library) | The shared library. Needed by every plugin here | [`0WacnsLib.plugin.js`](https://raw.githubusercontent.com/wacns/BetterDiscord-Plugins/main/Library/0WacnsLib.plugin.js) |
 

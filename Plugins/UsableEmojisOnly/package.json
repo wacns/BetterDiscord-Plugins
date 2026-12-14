@@ -1,0 +1,13 @@
+{
+    "name": "usableemojisonly",
+    "version": "1.0.0",
+    "private": true,
+    "description": "BetterDiscord plugin: hide the emojis and stickers you can't use.",
+    "betterdiscord": {
+        "name": "UsableEmojisOnly",
+        "author": "wacns",
+        "authorId": "734136730357071894",
+        "description": "Hides the emojis and stickers you can't use (Nitro-only, other servers' or locked ones) from the emoji and sticker pickers, so you only see what you can actually send. It only hides; it never unlocks anything.",
+        "wacnsLib": "^1.0.0"
+    }
+}
